@@ -28,6 +28,22 @@
   ],
   "cards": [
     {
+      "id": "e37bfd6d-e6db-461d-a0c8-fea852a2690c",
+      "columnId": "column-1",
+      "title": "Custom Character Ref",
+      "for": "Thorn",
+      "targetDate": "",
+      "createdAt": "2026-12-14T01:02:11.549Z"
+    },
+    {
+      "id": "cc8d0da4-2c53-4e1c-8c00-4107a9c952d0",
+      "columnId": "column-1",
+      "title": "Ref Sheet",
+      "for": "evby",
+      "targetDate": "",
+      "createdAt": "2026-12-14T01:01:43.432Z"
+    },
+    {
       "id": "3fa62bd5-95bb-44b2-843a-75549adc10f7",
       "columnId": "column-5",
       "title": "Icon",
