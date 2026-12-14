@@ -292,3 +292,5 @@ form > .admin-savebar { background: var(--bg-cream, #FFF6E9); }
     .admin-price-input { flex-basis: 110px; }
     .admin-row { flex-wrap: wrap; }
 }
+
+.admin-move-select { width: auto; padding: 4px 8px; font-size: 0.85rem; }

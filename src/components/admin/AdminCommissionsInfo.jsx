@@ -56,6 +56,18 @@ export default function AdminCommissionsInfo() {
         updateTiers(ci, (tiers) => tiers.map((t, i) => (i === ti ? { ...t, ...patch } : t)));
     }
 
+    // Moves a tier to the end of another category.
+    function moveTierTo(ci, ti, target) {
+        setCategories((prev) => {
+            const tier = prev[ci].tiers[ti];
+            return prev.map((c, i) => {
+                if (i === ci) return { ...c, tiers: c.tiers.filter((_, j) => j !== ti) };
+                if (i === target) return { ...c, tiers: [...c.tiers, tier] };
+                return c;
+            });
+        });
+    }
+
     async function handleSubmit(e) {
         e.preventDefault();
         if (!window.confirm(CONFIRM_MESSAGE)) return;
@@ -143,6 +155,13 @@ export default function AdminCommissionsInfo() {
                                             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => updateTier(ci, ti, { newFile: e.target.files[0] || null })} />
                                         </label>
                                         <span className="admin-spacer">{tier.newFile ? tier.newFile.name : ''}</span>
+                                        {categories.length > 1 && (
+                                            <select className="admin-move-select" aria-label="Category" value={ci} onChange={(e) => moveTierTo(ci, ti, Number(e.target.value))}>
+                                                {categories.map((c, i) => (
+                                                    <option value={i} key={i}>{i === ci ? 'Move to…' : c.name || `Category ${i + 1}`}</option>
+                                                ))}
+                                            </select>
+                                        )}
                                         <button type="button" className="small-button" aria-label="Move tier up" disabled={ti === 0} onClick={() => updateTiers(ci, (tiers) => moveItem(tiers, ti, -1))}>↑</button>
                                         <button type="button" className="small-button" aria-label="Move tier down" disabled={ti === category.tiers.length - 1} onClick={() => updateTiers(ci, (tiers) => moveItem(tiers, ti, 1))}>↓</button>
                                         <button type="button" className="small-button danger-button" onClick={() => updateTiers(ci, (tiers) => tiers.filter((_, i) => i !== ti))}>Remove tier</button>
