@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { cx } from './cx.js';
 import { useScrollStrip } from '../hooks/useScrollStrip.js';
+import { responsiveImageProps } from '../../shared/image-url.js';
 
 export default function CommissionTierList({ tiers }) {
     const stripRef = useRef(null);
@@ -29,7 +30,14 @@ export default function CommissionTierList({ tiers }) {
             >
                 {tiers.map((tier, i) => (
                     <article className="tier" key={i}>
-                        {tier.example && <img className="tier__image" src={tier.example} alt={tier.name} loading="lazy" />}
+                        {tier.example && (
+                            <img
+                                className="tier__image"
+                                {...responsiveImageProps(tier.example, { sizes: '(max-width: 899px) 45vw, 420px' })}
+                                alt={tier.name}
+                                loading="lazy"
+                            />
+                        )}
                         <h2 className="tier__name">{tier.name}</h2>
                         {tier.price && <p className="tier__price">{tier.price}</p>}
                         {tier.description && <p className="tier__description">{tier.description}</p>}

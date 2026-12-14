@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BLOB_PATHS } from '../components/decor/blob-paths.js';
 import WaveText from '../components/WaveText.jsx';
 import { pickPreviews, selectLandingPools } from '../../shared/landing-previews.js';
+import { sizedImageUrl, WIDTHS } from '../../shared/image-url.js';
 import { PHOTO_URL } from '../site/photo.js';
 
 const ITEMS = [
@@ -57,7 +58,7 @@ export function PreviewBlob({ item, images }) {
                 {images.map((url, i) => (
                     <image
                         key={url}
-                        href={url}
+                        href={sizedImageUrl(url, WIDTHS.preview)}
                         x={cells[i % 4][0]}
                         y={cells[i % 4][1]}
                         width="100"

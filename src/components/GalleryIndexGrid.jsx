@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cx } from './cx.js';
 import { selectCoverImage } from './cover-image.js';
+import { responsiveImageProps } from '../../shared/image-url.js';
 import { LOAD_ERROR } from './messages.js';
 import WaveText from './WaveText.jsx';
 import { usePopClick } from '../hooks/usePopClick.js';
@@ -19,7 +20,14 @@ function GalleryTile({ character }) {
             aria-label={character.name}
             onPointerUp={pop.onPointerUp}
         >
-            {cover && <img className="gallery-tile__image" src={cover.url} alt="" loading="lazy" />}
+            {cover && (
+                <img
+                    className="gallery-tile__image"
+                    {...responsiveImageProps(cover.url, { sizes: '(max-width: 599px) 100vw, (max-width: 899px) 50vw, 420px' })}
+                    alt=""
+                    loading="lazy"
+                />
+            )}
             <span className="gallery-tile__label">
                 <WaveText className="gallery-tile__name" text={character.name} />
                 <span className="gallery-tile__bio">{firstBioLine(character.bio)}</span>

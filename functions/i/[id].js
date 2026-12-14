@@ -1,5 +1,6 @@
 import { escapeHtml } from '../../shared/escape-html.js';
 import { extractImageId } from '../../shared/image-id.js';
+import { sizedImageUrl, WIDTHS } from '../../shared/image-url.js';
 
 const CSP = "default-src 'self'; script-src 'self' https://unpkg.com 'sha256-AhZyvNDdNRAqtFnGIp3LP8YpNDaE+qnvQ7qQk+5LG08='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self';";
 
@@ -61,16 +62,17 @@ function renderErrorPage(message) {
 function renderPermalinkPage({ title, description, url, nsfw, backHref }, requestUrl) {
     const safeTitle = escapeHtml(title);
     const safeDescription = escapeHtml((description || '').split('\n')[0].slice(0, 200));
-    const safeUrl = escapeHtml(url);
+    const safeUrl = escapeHtml(sizedImageUrl(url, WIDTHS.full));
+    const safeShareUrl = escapeHtml(sizedImageUrl(url, WIDTHS.hero));
     const safeBackHref = escapeHtml(backHref);
     const safePageUrl = escapeHtml(requestUrl);
     const wrapClass = nsfw ? 'char-image-wrap nsfw-blur' : 'char-image-wrap';
     const nsfwAttr = nsfw ? ' data-nsfw="true"' : '';
     const shareTags = nsfw
         ? `<meta name="twitter:card" content="summary">`
-        : `<meta property="og:image" content="${safeUrl}">
+        : `<meta property="og:image" content="${safeShareUrl}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="${safeUrl}">`;
+    <meta name="twitter:image" content="${safeShareUrl}">`;
 
     return `<!DOCTYPE html>
 <html lang="en">
