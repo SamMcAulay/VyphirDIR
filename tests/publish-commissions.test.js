@@ -22,7 +22,7 @@ function withMockedFetch(impl, run) {
 }
 
 test('rejects non-boolean status', () => {
-    const { valid, errors } = validateCommissionsInfo({ status: 'yes', intro: '', tiers: [] });
+    const { valid, errors } = validateCommissionsInfo({ status: 'yes', intro: '', categories: [] });
     assert.equal(valid, false);
     assert.ok(errors.some((e) => e.includes('Status')));
 });
@@ -31,10 +31,21 @@ test('rejects tiers missing a name', () => {
     const { valid, errors } = validateCommissionsInfo({
         status: true,
         intro: '',
-        tiers: [{ name: '', price: '10' }],
+        categories: [{ name: 'Headshots', tiers: [{ name: '', price: '10' }] }],
     });
     assert.equal(valid, false);
-    assert.ok(errors.some((e) => e.includes('Tier 1')));
+    assert.ok(errors.some((e) => e.includes('Category 1, tier 1')));
+});
+
+test('rejects a category missing a name or a tiers array', () => {
+    const { valid, errors } = validateCommissionsInfo({ status: true, intro: '', categories: [{ name: '' }] });
+    assert.equal(valid, false);
+    assert.ok(errors.some((e) => e.includes('Category 1 needs a name')));
+    assert.ok(errors.some((e) => e.includes('Category 1 tiers')));
+});
+
+test('rejects the old flat tiers shape', () => {
+    assert.equal(validateCommissionsInfo({ status: true, intro: '', tiers: [] }).valid, false);
 });
 
 test('accepts a minimal valid info payload', () => {
@@ -42,7 +53,7 @@ test('accepts a minimal valid info payload', () => {
         status: true,
         intro: 'Open!',
         specialOffer: '',
-        tiers: [],
+        categories: [{ name: 'Headshots', tiers: [{ name: 'Lined' }] }],
     });
     assert.equal(valid, true);
     assert.deepEqual(errors, []);

@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { CONFIRM_MESSAGE } from './constants.js';
+import AdminSaveBar, { SAVING, useUnsavedWarning } from './AdminSaveBar.jsx';
 
 export default function AdminQueue() {
     const [columns, setColumns] = useState([]);
     const [cards, setCards] = useState([]);
     const [loadError, setLoadError] = useState(false);
     const [status, setStatus] = useState({ message: '', isError: false });
-    const [title, setTitle] = useState('');
-    const [forWhom, setForWhom] = useState('');
-    const [targetDate, setTargetDate] = useState('');
+    const [saved, setSaved] = useState(null);
 
     useEffect(() => {
         fetch('/data/queue.json')
@@ -16,6 +15,7 @@ export default function AdminQueue() {
             .then((d) => {
                 setColumns(d.columns || []);
                 setCards(d.cards || []);
+                setSaved(JSON.stringify({ columns: d.columns || [], cards: d.cards || [] }));
             })
             .catch((error) => {
                 console.error('Failed to load current queue data:', error);
@@ -23,6 +23,9 @@ export default function AdminQueue() {
                 setStatus({ message: 'Could not load current queue data — reload before editing.', isError: true });
             });
     }, []);
+
+    const dirty = saved !== null && JSON.stringify({ columns, cards }) !== saved;
+    useUnsavedWarning(dirty);
 
     function updateColumn(id, patch) {
         setColumns((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
@@ -47,20 +50,20 @@ export default function AdminQueue() {
         setCards((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
     }
 
-    function addCard(e) {
-        e.preventDefault();
+    function addCard() {
         setCards((prev) => [
+            { id: crypto.randomUUID(), columnId: (columns[0] || {}).id, title: '', for: '', targetDate: '', createdAt: new Date().toISOString() },
             ...prev,
-            { id: crypto.randomUUID(), columnId: (columns[0] || {}).id, title, for: forWhom, targetDate, createdAt: new Date().toISOString() },
         ]);
-        setTitle('');
-        setForWhom('');
-        setTargetDate('');
     }
 
     async function saveQueue() {
+        if (cards.some((c) => !c.title.trim())) {
+            setStatus({ message: 'Every card needs a title.', isError: true });
+            return;
+        }
         if (!window.confirm(CONFIRM_MESSAGE)) return;
-        setStatus({ message: 'Saving...', isError: false });
+        setStatus({ message: SAVING, isError: false });
         try {
             const response = await fetch('/api/publish-queue', {
                 method: 'POST',
@@ -69,6 +72,7 @@ export default function AdminQueue() {
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || 'Unknown error');
+            setSaved(JSON.stringify({ columns, cards }));
             setStatus({ message: 'Saved — live shortly', isError: false });
         } catch (error) {
             setStatus({ message: error.message, isError: true });
@@ -76,57 +80,42 @@ export default function AdminQueue() {
     }
 
     return (
-        <>
-            <section className="admin-panel">
-                <h2>Queue Columns</h2>
-                <div id="queue-columns-rows">
-                    {columns.map((column) => (
-                        <div className="image-row" key={column.id}>
-                            <input type="text" value={column.name} onChange={(e) => updateColumn(column.id, { name: e.target.value })} />
-                            <label><input type="checkbox" checked={column.enabled} onChange={(e) => updateColumn(column.id, { enabled: e.target.checked })} /> Visible</label>
+        <section className="admin-panel">
+            <h2>Queue</h2>
+            <h3>Columns</h3>
+            <div id="queue-columns-rows" className="admin-row admin-row--wrap">
+                {columns.map((column) => (
+                    <div className="column-chip" key={column.id}>
+                        <input type="text" aria-label="Column name" value={column.name} onChange={(e) => updateColumn(column.id, { name: e.target.value })} />
+                        <label className="admin-check"><input type="checkbox" checked={column.enabled} onChange={(e) => updateColumn(column.id, { enabled: e.target.checked })} /> Visible</label>
+                    </div>
+                ))}
+            </div>
+
+            <div className="admin-row">
+                <h3 className="admin-spacer">Cards</h3>
+                <button type="button" className="secondary-button" disabled={loadError} onClick={addCard}>Add Card</button>
+            </div>
+            <div id="queue-cards-list">
+                {cards.map((card) => (
+                    <div className="list-row queue-card-row" key={card.id}>
+                        <input type="text" aria-label="Title" placeholder="Title" value={card.title} onChange={(e) => updateCard(card.id, { title: e.target.value })} />
+                        <input type="text" aria-label="For" placeholder="For (@handle)" value={card.for || ''} onChange={(e) => updateCard(card.id, { for: e.target.value })} />
+                        <input type="date" aria-label="Target date" value={card.targetDate || ''} onChange={(e) => updateCard(card.id, { targetDate: e.target.value })} />
+                        <select aria-label="Column" value={card.columnId} onChange={(e) => updateCard(card.id, { columnId: e.target.value })}>
+                            {columns.map((column) => (
+                                <option value={column.id} key={column.id}>{column.enabled ? column.name : `${column.name} (hidden)`}</option>
+                            ))}
+                        </select>
+                        <div className="admin-row">
+                            <button type="button" className="small-button" aria-label="Move up within column" onClick={() => moveCardWithinColumn(card, -1)}>↑</button>
+                            <button type="button" className="small-button" aria-label="Move down within column" onClick={() => moveCardWithinColumn(card, 1)}>↓</button>
+                            <button type="button" className="small-button danger-button" onClick={() => setCards((prev) => prev.filter((c) => c.id !== card.id))}>Delete</button>
                         </div>
-                    ))}
-                </div>
-            </section>
-
-            <section className="admin-panel">
-                <h2>Queue Cards</h2>
-                <div id="queue-cards-list">
-                    {cards.map((card) => (
-                        <div className="past-work-list-row" key={card.id}>
-                            <input type="text" value={card.title} onChange={(e) => updateCard(card.id, { title: e.target.value })} />
-                            <input type="text" placeholder="For" value={card.for || ''} onChange={(e) => updateCard(card.id, { for: e.target.value })} />
-                            <input type="date" value={card.targetDate || ''} onChange={(e) => updateCard(card.id, { targetDate: e.target.value })} />
-                            <select value={card.columnId} onChange={(e) => updateCard(card.id, { columnId: e.target.value })}>
-                                {columns.map((column) => (
-                                    <option value={column.id} key={column.id}>{column.enabled ? column.name : `${column.name} (hidden)`}</option>
-                                ))}
-                            </select>
-                            <button type="button" onClick={() => moveCardWithinColumn(card, -1)}>↑</button>
-                            <button type="button" onClick={() => moveCardWithinColumn(card, 1)}>↓</button>
-                            <button type="button" className="danger-button" onClick={() => setCards((prev) => prev.filter((c) => c.id !== card.id))}>Delete</button>
-                        </div>
-                    ))}
-                </div>
-            </section>
-
-            <section className="admin-panel">
-                <h2>Add Queue Card</h2>
-                <form onSubmit={addCard}>
-                    <label htmlFor="queue-card-title">Title</label>
-                    <input type="text" id="queue-card-title" required value={title} onChange={(e) => setTitle(e.target.value)} />
-
-                    <label htmlFor="queue-card-for">For</label>
-                    <input type="text" id="queue-card-for" placeholder="@handle or name" value={forWhom} onChange={(e) => setForWhom(e.target.value)} />
-
-                    <label htmlFor="queue-card-target-date">Target date (optional)</label>
-                    <input type="date" id="queue-card-target-date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
-
-                    <button type="submit">Add Card</button>
-                </form>
-                <button type="button" id="queue-save" disabled={loadError} onClick={saveQueue}>Save Queue</button>
-                <p className={`admin-status ${status.isError ? 'error' : 'success'}`}>{status.message}</p>
-            </section>
-        </>
+                    </div>
+                ))}
+            </div>
+            <AdminSaveBar id="queue-save" dirty={dirty} disabled={loadError} status={status} label="Save Queue" onSave={saveQueue} />
+        </section>
     );
 }

@@ -18,8 +18,8 @@ test('renders the tiers mount point', () => {
     assert.match(html, /id="comm-tiers-rows"/);
 });
 
-test('renders "Add tier" and "Save Commission Info" buttons in the initial SSR state', () => {
-    assert.match(html, /Add tier<\/button>/);
+test('renders "Add category" and "Save Commission Info" buttons in the initial SSR state', () => {
+    assert.match(html, /Add category<\/button>/);
     assert.match(html, /Save Commission Info<\/button>/);
 });
 

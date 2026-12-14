@@ -1202,7 +1202,8 @@ a.enlarge-link {
     border-radius: 22px 28px 20px 26px;
 }
 
-.past-work-title {
+.past-work-title,
+.tier-category__title {
     font-size: 22px;
     color: var(--slime-honey-ink);
     padding: 18px 14px 8px;
@@ -1213,7 +1214,8 @@ a.enlarge-link {
     .status-sticker { width: 132px; height: 70px; }
     .status-sticker__text { font-size: 15px; }
     .commissions-intro { font-size: 14px; }
-    .past-work-title { font-size: 19px; }
+    .past-work-title,
+    .tier-category__title { font-size: 19px; }
 }
 
 /* ---------------------------------------------------------------------------

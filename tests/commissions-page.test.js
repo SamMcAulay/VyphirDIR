@@ -9,7 +9,10 @@ const DATA = {
     status: true,
     intro: 'Reach out on discord\nor Insta <3',
     specialOffer: '',
-    tiers: [{ name: 'Lined Headshots', price: '€10+', description: 'Simple line art', example: 'https://example.com/t.png' }],
+    categories: [
+        { name: 'Headshots', tiers: [{ name: 'Lined Headshots', price: '€10+', description: 'Simple line art', example: 'https://example.com/t.png' }] },
+        { name: 'Busts', tiers: [{ name: 'Flat Bust', price: '€25+', description: '', example: '' }] },
+    ],
     pastWork: [{ url: 'https://example.com/p.png', caption: 'Comm for Owen' }],
 };
 
@@ -48,6 +51,12 @@ test('renders the tiers and a past work heading when there is past work', () => 
     const html = renderToStaticMarkup(<CommissionsContent data={DATA} />);
     assert.match(html, /Lined Headshots/);
     assert.match(html, /<h2 class="past-work-title">Past work<\/h2>/);
+});
+
+test('stacks each category under its own heading in order', () => {
+    const html = renderToStaticMarkup(<CommissionsContent data={DATA} />);
+    assert.match(html, /<h2 class="tier-category__title">Headshots<\/h2>.*Lined Headshots.*<h2 class="tier-category__title">Busts<\/h2>.*Flat Bust/s);
+    assert.equal((html.match(/class="tiers__strip"/g) || []).length, 2);
 });
 
 test('omits the past work heading when there is none', () => {

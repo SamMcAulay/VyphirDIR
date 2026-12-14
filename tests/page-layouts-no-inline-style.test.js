@@ -32,7 +32,7 @@ const FIXTURES = {
                 status: true,
                 intro: 'i',
                 specialOffer: 'o',
-                tiers: [{ name: 't', price: '€1', description: 'd', example: 'https://example.com/t.png' }],
+                categories: [{ name: 'c', tiers: [{ name: 't', price: '€1', description: 'd', example: 'https://example.com/t.png' }] }],
                 pastWork: [{ url: 'https://example.com/p.png', nsfw: true }],
             }}
         />

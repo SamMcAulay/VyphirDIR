@@ -14,9 +14,13 @@ test('renders a keyboard-scrollable, labelled strip', () => {
     assert.match(html, /<div class="tiers__strip" role="region" aria-label="Commission tiers" tabindex="0">/);
 });
 
-test('renders one article per tier with an h2 name', () => {
+test('labels the strip with the given category label', () => {
+    assert.match(renderToStaticMarkup(<CommissionTierList tiers={TIERS} label="Headshots tiers" />), /aria-label="Headshots tiers"/);
+});
+
+test('renders one article per tier with an h3 name', () => {
     assert.equal((html.match(/<article class="tier">/g) || []).length, 2);
-    assert.match(html, /<h2 class="tier__name">Lined Headshots<\/h2>/);
+    assert.match(html, /<h3 class="tier__name">Lined Headshots<\/h3>/);
 });
 
 test('renders the price blob, the description and the example image', () => {

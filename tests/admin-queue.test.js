@@ -15,14 +15,10 @@ test('renders "Add Card" and "Save Queue" buttons in the initial SSR state', () 
     assert.match(html, /Save Queue<\/button>/);
 });
 
-test('renders the required queue-card-title field', () => {
-    assert.match(html, /id="queue-card-title"/);
-    assert.match(html, /required=""/);
-});
 
 test('renders no column or card rows in the initial (no-data) SSR state', () => {
-    assert.doesNotMatch(html, /class="image-row"/);
-    assert.doesNotMatch(html, /class="past-work-list-row"/);
+    assert.doesNotMatch(html, /class="column-chip"/);
+    assert.doesNotMatch(html, /class="list-row/);
 });
 
 test('does not render any Font Awesome icon classes (admin CSP excludes cdnjs)', () => {

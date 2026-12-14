@@ -21,7 +21,12 @@ export function CommissionsContent({ data }) {
                     {data.specialOffer && <p className="commissions-offer">{data.specialOffer}</p>}
                 </div>
             </section>
-            <CommissionTierList tiers={data.tiers || []} />
+            {(data.categories || []).map((category, i) => (
+                <section className="tier-category" key={i}>
+                    <h2 className="tier-category__title">{category.name}</h2>
+                    <CommissionTierList tiers={category.tiers || []} label={`${category.name} tiers`} />
+                </section>
+            ))}
             {pastWork.length > 0 && (
                 <>
                     <h2 className="past-work-title">Past work</h2>

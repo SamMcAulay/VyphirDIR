@@ -8,11 +8,18 @@ export function validateCommissionsInfo(payload) {
     if (payload.specialOffer !== undefined && typeof payload.specialOffer !== 'string') {
         errors.push('Special offer must be a string');
     }
-    if (!Array.isArray(payload.tiers)) {
-        errors.push('Tiers must be an array');
+    if (!Array.isArray(payload.categories)) {
+        errors.push('Categories must be an array');
     } else {
-        payload.tiers.forEach((tier, i) => {
-            if (!tier.name || typeof tier.name !== 'string') errors.push(`Tier ${i + 1} needs a name`);
+        payload.categories.forEach((category, c) => {
+            if (!category.name || typeof category.name !== 'string') errors.push(`Category ${c + 1} needs a name`);
+            if (!Array.isArray(category.tiers)) {
+                errors.push(`Category ${c + 1} tiers must be an array`);
+                return;
+            }
+            category.tiers.forEach((tier, i) => {
+                if (!tier.name || typeof tier.name !== 'string') errors.push(`Category ${c + 1}, tier ${i + 1} needs a name`);
+            });
         });
     }
     return { valid: errors.length === 0, errors };
@@ -74,7 +81,8 @@ async function updateInfo(payload, githubConfig) {
         data.status = payload.status;
         data.intro = payload.intro;
         data.specialOffer = payload.specialOffer || '';
-        data.tiers = payload.tiers;
+        data.categories = payload.categories;
+        delete data.tiers;
         await putFile(path, JSON.stringify(data, null, 2), sha, 'content: update commissions info', githubConfig);
     });
 }
@@ -232,22 +240,27 @@ export async function onRequestPost(context) {
             });
         }
 
+        // tierImages holds one file per tier, flattened across categories in order.
         const tierFiles = formData.getAll('tierImages');
-        const tiers = [];
-        for (let i = 0; i < (meta.tiers || []).length; i += 1) {
-            const tier = meta.tiers[i];
-            let example = tier.example || '';
-            if (tierFiles[i] && tierFiles[i].size > 0) {
-                example = await uploadImage(tierFiles[i], cloudinaryConfig);
+        let fileIndex = 0;
+        const categories = [];
+        for (const category of Array.isArray(meta.categories) ? meta.categories : []) {
+            const tiers = [];
+            for (const tier of Array.isArray(category.tiers) ? category.tiers : []) {
+                const file = tierFiles[fileIndex];
+                fileIndex += 1;
+                let example = tier.example || '';
+                if (file && file.size > 0) example = await uploadImage(file, cloudinaryConfig);
+                tiers.push({ name: tier.name, price: tier.price || '', description: tier.description || '', example });
             }
-            tiers.push({ name: tier.name, price: tier.price || '', description: tier.description || '', example });
+            categories.push({ name: category.name, tiers });
         }
 
         const payload = {
             status: Boolean(meta.status),
             intro: meta.intro || '',
             specialOffer: meta.specialOffer || '',
-            tiers,
+            categories,
         };
 
         const { valid, errors } = validateCommissionsInfo(payload);
@@ -259,7 +272,7 @@ export async function onRequestPost(context) {
         }
 
         await updateInfo(payload, githubConfig);
-        return new Response(JSON.stringify({ ok: true, tiers: payload.tiers }), {
+        return new Response(JSON.stringify({ ok: true, categories: payload.categories }), {
             headers: { 'Content-Type': 'application/json' },
         });
     } catch (error) {

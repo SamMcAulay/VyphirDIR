@@ -3,7 +3,7 @@ import { cx } from './cx.js';
 import { useScrollStrip } from '../hooks/useScrollStrip.js';
 import { responsiveImageProps } from '../../shared/image-url.js';
 
-export default function CommissionTierList({ tiers }) {
+export default function CommissionTierList({ tiers, label = 'Commission tiers' }) {
     const stripRef = useRef(null);
     const { overflowing, activeIndex, nudge } = useScrollStrip(stripRef, tiers.length);
 
@@ -25,7 +25,7 @@ export default function CommissionTierList({ tiers }) {
                 ref={stripRef}
                 className={cx('tiers__strip', nudge && 'tiers__strip--nudge')}
                 role="region"
-                aria-label="Commission tiers"
+                aria-label={label}
                 tabIndex={0}
             >
                 {tiers.map((tier, i) => (
@@ -38,7 +38,7 @@ export default function CommissionTierList({ tiers }) {
                                 loading="lazy"
                             />
                         )}
-                        <h2 className="tier__name">{tier.name}</h2>
+                        <h3 className="tier__name">{tier.name}</h3>
                         {tier.price && <p className="tier__price">{tier.price}</p>}
                         {tier.description && <p className="tier__description">{tier.description}</p>}
                     </article>
