@@ -38,7 +38,7 @@ function Bead({ section, active }) {
 export default function SiteBar() {
     const { pathname } = useLocation();
     const activeKey = sectionForPath(pathname);
-    const colour = sectionByKey(activeKey)?.colour ?? 'teal';
+    const colour = sectionByKey(activeKey)?.colour ?? 'cherry';
     return (
         <header className={`site-bar site-bar--${colour}`}>
             <svg className="site-bar__ribbon" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">

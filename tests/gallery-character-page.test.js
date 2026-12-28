@@ -17,8 +17,8 @@ const CHARACTER = {
 
 const html = renderToStaticMarkup(<GalleryCharacter character={CHARACTER} />);
 
-test('wraps the page in the teal page frame with no panel', () => {
-    assert.match(html, /^<div class="page-teal page-frame">/);
+test('wraps the page in the cherry page frame with no panel', () => {
+    assert.match(html, /^<div class="page-cherry page-frame">/);
     assert.doesNotMatch(html, /panel-wrapper/);
 });
 

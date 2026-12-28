@@ -25,7 +25,7 @@ test('renders one bead link per section', () => {
 test('marks exactly the current section with aria-current and is-active', () => {
     const html = renderBarAt('/queue/');
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
-    assert.match(html, /<a class="site-bead site-bead--tabby pop-clickable is-active" href="\/queue\/" aria-label="Queue" aria-current="page">/);
+    assert.match(html, /<a class="site-bead site-bead--coral pop-clickable is-active" href="\/queue\/" aria-label="Queue" aria-current="page">/);
 });
 
 test('highlights Gallery on a character page', () => {
@@ -34,13 +34,13 @@ test('highlights Gallery on a character page', () => {
 });
 
 test('tints the ribbon with the current section colour', () => {
-    assert.match(renderBarAt('/commissions/'), /<header class="site-bar site-bar--honey">/);
-    assert.match(renderBarAt('/tos/'), /<header class="site-bar site-bar--lavender">/);
+    assert.match(renderBarAt('/commissions/'), /<header class="site-bar site-bar--pink">/);
+    assert.match(renderBarAt('/tos/'), /<header class="site-bar site-bar--rose">/);
 });
 
-test('falls back to teal with nothing active outside the sections', () => {
+test('falls back to cherry with nothing active outside the sections', () => {
     const html = renderBarAt('/');
-    assert.match(html, /<header class="site-bar site-bar--teal">/);
+    assert.match(html, /<header class="site-bar site-bar--cherry">/);
     assert.doesNotMatch(html, /aria-current/);
 });
 
@@ -70,5 +70,5 @@ test('SiteLayout renders the bar and wraps children in main.site-page', () => {
             <SiteLayout><p>child</p></SiteLayout>
         </StaticRouter>
     );
-    assert.match(html, /<div class="site">.*<header class="site-bar site-bar--tabby">.*<main class="site-page"><p>child<\/p><\/main><\/div>/s);
+    assert.match(html, /<div class="site">.*<header class="site-bar site-bar--coral">.*<main class="site-page"><p>child<\/p><\/main><\/div>/s);
 });

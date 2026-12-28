@@ -52,7 +52,7 @@ export default function Commissions() {
     }, []);
 
     return (
-        <div className="page-honey page-frame">
+        <div className="page-pink page-frame">
             <h1 className="sr-only">Commissions</h1>
             {error && <p className="page-message">{LOAD_ERROR}</p>}
             {data && <CommissionsContent data={data} />}

@@ -5,8 +5,8 @@ import Tos from '../src/pages/Tos.jsx';
 
 const html = renderToStaticMarkup(<Tos />);
 
-test('wraps the page in the lavender page frame with a hidden heading', () => {
-    assert.match(html, /^<div class="page-lavender page-frame"><h1 class="sr-only">Terms of Service<\/h1>/);
+test('wraps the page in the rose page frame with a hidden heading', () => {
+    assert.match(html, /^<div class="page-rose page-frame"><h1 class="sr-only">Terms of Service<\/h1>/);
 });
 
 test('renders no panel, back link or visible title', () => {
