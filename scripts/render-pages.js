@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { readFile, writeFile, mkdir, cp, copyFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +24,13 @@ function entryAssets(manifest) {
     const entry = manifest['src/entry-client.jsx'];
     const css = entry.css || [];
     return { script: `/${entry.file}`, css: css.map((href) => `/${href}`) };
+}
+
+// Browsers keep stylesheets for 4 hours but always refetch the page, so without
+// this a returning visitor gets new markup with old styles after a deploy.
+function versioned(href) {
+    const hash = createHash('sha256').update(readFileSync(join(CLIENT_OUT, href))).digest('hex');
+    return `${href}?v=${hash.slice(0, 8)}`;
 }
 
 function renderShell({ path, title, description, ogImage, ogImageType, robotsNoIndex, csp, extraStylesheets, embeddedData, previewData, appHtml, script, css }) {
@@ -53,7 +62,7 @@ function renderShell({ path, title, description, ogImage, ogImageType, robotsNoI
     ${FAVICON}
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">${allowsFontAwesome ? `
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">` : ''}
-    <link rel="stylesheet" href="/styles.css">${css.map((href) => `\n    <link rel="stylesheet" href="${href}">`).join('')}${(extraStylesheets || []).map((href) => `\n    <link rel="stylesheet" href="${href}">`).join('')}
+    <link rel="stylesheet" href="${versioned('/styles.css')}">${css.map((href) => `\n    <link rel="stylesheet" href="${href}">`).join('')}${(extraStylesheets || []).map((href) => `\n    <link rel="stylesheet" href="${versioned(href)}">`).join('')}
 </head>
 <body>
     <div id="root"${rootAttrs}>${appHtml}</div>

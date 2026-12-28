@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -117,4 +118,15 @@ test('no built page carries an inline style attribute the CSP would drop', () =>
         const offenders = html.match(/\sstyle="[^"]*"/g) || [];
         assert.deepEqual(offenders, [], `${path} carries inline style attributes: ${offenders.join(', ')}`);
     }
+});
+
+test('every page links its stylesheets by content hash, so a deploy never pairs new markup with saved old styles', () => {
+    const link = (href) => {
+        const hash = createHash('sha256').update(readFileSync(join(projectRoot, 'dist/client', href))).digest('hex').slice(0, 8);
+        return `<link rel="stylesheet" href="${href}?v=${hash}">`;
+    };
+    for (const path of ['/', '/gallery/', '/gallery/vyphir/', '/commissions/', '/queue/', '/tos/', '/admin/']) {
+        assert.ok(readBuiltPage(path).includes(link('/styles.css')), path);
+    }
+    assert.ok(readBuiltPage('/admin/').includes(link('/admin/admin.css')));
 });
