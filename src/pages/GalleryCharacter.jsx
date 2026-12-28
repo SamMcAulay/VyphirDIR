@@ -11,7 +11,7 @@ export default function GalleryCharacter({ character }) {
     const rest = images.filter((img) => img !== cover);
 
     return (
-        <div className="page-teal page-frame">
+        <div className="page-cherry page-frame">
             <section className={cx('character-top', !cover && 'character-top--no-image')}>
                 {cover && (
                     <EnlargeableImage

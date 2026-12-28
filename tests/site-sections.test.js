@@ -7,10 +7,10 @@ test('lists the four sections in bar order with their colours and blobs', () => 
     assert.deepEqual(
         SECTIONS.map((s) => [s.key, s.href, s.colour, s.blob]),
         [
-            ['gallery', '/gallery/', 'teal', 1],
-            ['commissions', '/commissions/', 'honey', 3],
-            ['queue', '/queue/', 'tabby', 2],
-            ['tos', '/tos/', 'lavender', 4],
+            ['gallery', '/gallery/', 'cherry', 1],
+            ['commissions', '/commissions/', 'pink', 3],
+            ['queue', '/queue/', 'coral', 2],
+            ['tos', '/tos/', 'rose', 4],
         ]
     );
 });

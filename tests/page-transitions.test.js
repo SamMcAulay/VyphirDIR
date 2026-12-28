@@ -27,7 +27,7 @@ test('App still server-renders every route with PageTransitions mounted', () => 
 });
 
 test('inner pages render inside the site layout under the bar', () => {
-    for (const [path, colour] of [['/gallery/', 'teal'], ['/commissions/', 'honey'], ['/queue/', 'tabby'], ['/tos/', 'lavender']]) {
+    for (const [path, colour] of [['/gallery/', 'cherry'], ['/commissions/', 'pink'], ['/queue/', 'coral'], ['/tos/', 'rose']]) {
         const html = renderToStaticMarkup(
             <StaticRouter location={path}>
                 <App />

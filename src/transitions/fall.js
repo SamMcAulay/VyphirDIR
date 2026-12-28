@@ -26,7 +26,8 @@ const COPIED = [
     'box-shadow', 'opacity', 'filter', 'clip-path', 'overflow',
     'font-family', 'font-size', 'font-weight', 'font-style', 'line-height',
     'letter-spacing', 'text-align', 'text-transform', 'text-decoration-line',
-    'text-decoration-color', 'white-space', 'word-break',
+    'text-decoration-color', 'white-space', 'word-break', 'font-kerning',
+    '-webkit-text-stroke-width', '-webkit-text-stroke-color', 'paint-order', 'text-shadow',
     'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
     'display', 'box-sizing', 'fill', 'stroke', 'object-fit', 'object-position',
 ];
@@ -34,7 +35,7 @@ const COPIED = [
 let active = null;
 
 /*
- * Ids are rewritten rather than stripped. Landing's preview blobs are
+ * Ids are rewritten rather than stripped. Clipped SVG art is a
  * <clipPath id> referenced by clipPath="url(#id)"; stripping the id leaves a
  * dangling reference and the art falls unclipped. Rewriting keeps the
  * reference working and still leaves no duplicate id in the document.
@@ -89,7 +90,7 @@ function scrub(clone) {
  * border-box terms to match, or every padded/bordered piece clones smaller
  * than the original. Built from computed padding/border rather than
  * offsetWidth/offsetHeight so it also works for the SVG pieces the walk can
- * emit (.hub-blob) -- offsetWidth is undefined on SVGElement.
+ * emit (.site-bead__blob) -- offsetWidth is undefined on SVGElement.
  */
 function borderBoxSize(computed) {
     const width =
@@ -147,7 +148,7 @@ function copySvgPaint(original, clone) {
 
 /*
  * The rotation an element inherits from its ancestors. A long piece inside a
- * rotated parent -- the hub's word backings sit inside rotated .hub-item
+ * rotated parent -- the hub's word halos sit inside rotated .hub-item
  * links -- would otherwise clone upright, and its axis-aligned bounding rect
  * would read as a huge scale-up. Rotations add under the uniform scaling this
  * site uses.
@@ -181,7 +182,7 @@ function prepare(piece, index) {
     }
     /*
      * A clone keeps its classes, so a negative z-index meant to tuck it under
-     * its own word or card (.hub-back, .hub-blob) would sink it below every
+     * its own word or card (.hub-halo) would sink it below every
      * other piece in the overlay instead. Pieces are appended in document
      * order, which already stacks them the way the page did.
      */

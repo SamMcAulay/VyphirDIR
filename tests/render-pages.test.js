@@ -31,8 +31,8 @@ test('build produces a static index.html that contains the hydrated root markup'
 
 test('build renders a static page per character with escaped bio/species/name', () => {
     const html = readFileSync(join(projectRoot, 'dist/client/gallery/vyphir/index.html'), 'utf8');
-    assert.match(html, /<div class="page-teal page-frame">/);
-    assert.match(html, /<header class="site-bar site-bar--teal">/);
+    assert.match(html, /<div class="page-cherry page-frame">/);
+    assert.match(html, /<header class="site-bar site-bar--cherry">/);
     assert.match(html, /href="\/gallery\/" aria-label="Gallery" aria-current="page"/);
     // WaveText renders each character of the h1 as its own
     // <span class="wave-text-letter">, so strip tags to recover the plain text.

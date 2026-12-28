@@ -1,11 +1,11 @@
 :root {
-    --bg-cream: #FFF6E9;
+    --bg-blush: #FFF1F5;
     --surface: #FFFFFF;
-    --text-ink: #3A2A24;
-    --text-muted: #735E53;
-    --surface-muted: #F4EDE3;
-    --bead-muted: #D9CBBB;
-    --bead-muted-ring: #B8A594;
+    --text-ink: #451518;
+    --text-muted: #7A4B52;
+    --surface-muted: #FBE4EA;
+    --bead-muted: #EBC8CF;
+    --bead-muted-ring: #C4929C;
     --outline-w: 3px;
     --radius-panel: 32px;
     --radius-button: 999px;
@@ -15,25 +15,30 @@
     --slime-pink-dark: #E14C82;
     --slime-pink-ink: #6A1234;
 
-    --slime-teal: #23C9B7;
+    --slime-cherry: #D52E35;
+    --slime-cherry-light: #FFD3D6;
+    --slime-cherry-dark: #A81F2B;
+    --slime-cherry-ink: #581B1C;
+
+    --slime-coral: #FF9580;
+    --slime-coral-light: #FFE0D8;
+    --slime-coral-dark: #C2412E;
+    --slime-coral-ink: #6B1D14;
+
+    --slime-rose: #EBA0BB;
+    --slime-rose-light: #FCE0EA;
+    --slime-rose-dark: #A8476E;
+    --slime-rose-ink: #5A1838;
+
+    /* Only for "yes" next to a pink "no" (open/closed, will/won't draw). */
     --slime-teal-light: #C6F5EF;
     --slime-teal-dark: #189E90;
     --slime-teal-ink: #0A4540;
 
-    --slime-honey: #FFC93C;
-    --slime-honey-light: #FFEDB0;
-    --slime-honey-dark: #E0A800;
-    --slime-honey-ink: #5E4400;
-
-    --slime-lavender: #B98CFF;
-    --slime-lavender-light: #E7D8FF;
-    --slime-lavender-dark: #8F5FE0;
-    --slime-lavender-ink: #3E1F7A;
-
-    --slime-tabby: #FF9A44;
-    --slime-tabby-light: #FFE0BE;
-    --slime-tabby-dark: #E07A1F;
-    --slime-tabby-ink: #6B3300;
+    --fur: #FFDBB8;
+    --bubblegum: #FD879C;
+    --raspberry: #EF315C;
+    --maroon: #7E1C26;
 
     --accent: var(--slime-pink);
     --accent-light: var(--slime-pink-light);
@@ -145,7 +150,7 @@ html:has(.site-bar) {
 
 body {
     font-family: 'Nunito', sans-serif;
-    background: var(--bg-cream);
+    background: var(--bg-blush);
     color: var(--text-ink);
     overflow-x: hidden;
 }
@@ -193,14 +198,13 @@ h1, h2, h3 {
     border: 0;
 }
 
+.page-cherry { --accent: var(--slime-cherry); --accent-light: var(--slime-cherry-light); --accent-dark: var(--slime-cherry-dark); --shadow-pop: 6px 6px 0 var(--accent-dark); }
 .page-pink { --accent: var(--slime-pink); --accent-light: var(--slime-pink-light); --accent-dark: var(--slime-pink-dark); --shadow-pop: 6px 6px 0 var(--accent-dark); }
-.page-teal { --accent: var(--slime-teal); --accent-light: var(--slime-teal-light); --accent-dark: var(--slime-teal-dark); --shadow-pop: 6px 6px 0 var(--accent-dark); }
-.page-honey { --accent: var(--slime-honey); --accent-light: var(--slime-honey-light); --accent-dark: var(--slime-honey-dark); --shadow-pop: 6px 6px 0 var(--accent-dark); }
-.page-lavender { --accent: var(--slime-lavender); --accent-light: var(--slime-lavender-light); --accent-dark: var(--slime-lavender-dark); --shadow-pop: 6px 6px 0 var(--accent-dark); }
-.page-tabby { --accent: var(--slime-tabby); --accent-light: var(--slime-tabby-light); --accent-dark: var(--slime-tabby-dark); --shadow-pop: 6px 6px 0 var(--accent-dark); }
+.page-rose { --accent: var(--slime-rose); --accent-light: var(--slime-rose-light); --accent-dark: var(--slime-rose-dark); --shadow-pop: 6px 6px 0 var(--accent-dark); }
+.page-coral { --accent: var(--slime-coral); --accent-light: var(--slime-coral-light); --accent-dark: var(--slime-coral-dark); --shadow-pop: 6px 6px 0 var(--accent-dark); }
 
 .feed-error {
-    color: var(--slime-tabby-dark);
+    color: var(--slime-coral-dark);
     font-family: 'Nunito', sans-serif;
     font-weight: 700;
 }
@@ -252,7 +256,7 @@ h1, h2, h3 {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(58, 42, 36, 0.55);
+    background: rgba(69, 21, 24, 0.55);
     color: var(--surface);
     font-family: 'Nunito', sans-serif;
     font-weight: 700;
@@ -296,382 +300,268 @@ a.enlarge-link {
     display: block;
 }
 
+/* ---------------------------------------------------------------------------
+ * Landing page. The hovered or focused nav word sets data-scene on .hub, and
+ * the scene fills the whole screen (landing-takeover spec).
+ *
+ * --vh is the small viewport height where it exists, so a phone's address bar
+ * never covers the bottom of the fan. Everything in the fan is in em off
+ * --fan, so it scales as one piece. Placement uses `transform` only, never
+ * the separate rotate/translate properties: the page-fall clones read
+ * `transform` and nothing else.
+ * ------------------------------------------------------------------------ */
 .hub {
+    --vh: 1vh;
+    --ax: 83%;
+    --ay: 53%;
+    --fan: min(4.1vw, calc(7 * var(--vh)));
+    --shade: rgba(69, 21, 24, .28);
+    --ghost: rgba(255, 241, 245, .34);
     position: relative;
-    min-height: 100vh;
+    height: calc(100 * var(--vh));
     overflow: hidden;
     isolation: isolate;
+    background-color: var(--slime-pink);
+}
+@supports (height: 1svh) {
+    .hub { --vh: 1svh; }
+}
+.hub:is([data-scene=gallery], [data-scene=twitter]) { background-color: var(--slime-cherry); }
+.hub[data-scene=bluesky] { background-color: var(--bubblegum); }
+.hub[data-scene=telegram] { background-color: var(--raspberry); }
+.hub[data-scene=steam] { background-color: var(--maroon); }
+
+.hub-rays {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-conic-gradient(from 4deg at var(--ax) var(--ay), rgba(255, 255, 255, .2) 0 9deg, transparent 9deg 18deg);
 }
 
-.hub-slab { position: absolute; z-index: 0; }
-.hub-slab--teal {
-    inset: -8% -6% auto -6%; height: 72%;
-    background: var(--slime-teal-light);
-    clip-path: polygon(0 0, 100% 0, 100% 58%, 0 100%);
-}
-.hub-slab--pink {
-    left: -8%; top: 6%; width: 58%; height: 80%;
-    background: var(--slime-pink-light);
-    clip-path: polygon(9% 2%, 100% 0, 91% 97%, 0 86%);
-    transform: rotate(-3deg);
-    z-index: 1;
-}
-.hub-slab--honey {
-    left: 4%; top: 58%; width: 30%; height: 26%;
-    background: var(--slime-honey-light);
-    clip-path: polygon(4% 8%, 100% 0, 92% 100%, 0 88%);
-    transform: rotate(4deg);
-    opacity: .85;
-    z-index: 1;
-}
+.hub-scene { position: absolute; inset: 0; pointer-events: none; }
 
-/*
- * top is 58%, not the 50% spec section 1 originally named. On hover the
- * fan is top-heavy: only Gallery and Commissions get large preview blobs
- * and both sit in the upper half, so a vertically centred anchor pushed
- * them off the top of the viewport once the fan started scaling up.
- * Dropping the anchor 8% also balances the resting composition, whose
- * bounding box already sat above centre because the words reach further
- * up-left than down-left. Measured with the blob sizes below: no clipping
- * at 1280x900, 1440x900, 1600x900, 1920x1080 or 2560x1440.
- */
-.hub-anchor {
-    position: absolute; left: 72%; top: 58%;
-    width: 0; height: 0;
-    z-index: 10;
+/* ---- The name, on rows of itself ---- */
+.hub-rows {
+    position: absolute;
+    inset: calc(-30 * var(--vh)) -12vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transform: rotate(-8deg);
 }
+.hub-scene--home:not(.is-on) .hub-rows { transform: translateY(calc(190 * var(--vh))) rotate(-8deg); }
+.hub-row {
+    width: max-content;
+    white-space: pre;
+    font: 700 min(15vw, calc(28 * var(--vh)))/.86 'Fredoka', sans-serif;
+    text-transform: uppercase;
+    color: var(--ghost);
+}
+.hub-row:nth-child(even) { color: transparent; -webkit-text-stroke: 4px rgba(255, 241, 245, .6); }
+
+.hub-name {
+    position: absolute;
+    left: 2.5vw;
+    top: 50%;
+    display: flex;
+    font: 700 min(15.5vw, calc(30 * var(--vh)))/.8 'Fredoka', sans-serif;
+    text-transform: uppercase;
+    color: var(--fur);
+    transform: translateY(-50%) rotate(-8deg);
+}
+.hub-scene--home:not(.is-on) .hub-name { transform: translateY(calc(90 * var(--vh))) rotate(-8deg); }
+.hub-name span {
+    --lean: rotate(-5deg);
+    transform: var(--lean);
+    -webkit-text-stroke: .05em var(--text-ink);
+    paint-order: stroke fill;
+    filter: drop-shadow(.035em .045em 0 var(--text-ink));
+}
+.hub-name span:nth-child(even) { --lean: translateY(.05em) rotate(4deg); }
+
+/* ---- Gallery and Commissions: three slanted windows and a card ---- */
+.hub-window {
+    position: absolute;
+    top: calc(-6 * var(--vh));
+    bottom: calc(-6 * var(--vh));
+    left: -3vw;
+    width: 21vw;
+    overflow: hidden;
+    background: var(--bg-blush);
+    border: 6px solid var(--text-ink);
+    transform: translateY(calc(-125 * var(--vh))) skewX(-9deg);
+}
+.hub-window:nth-child(2) { left: 19.5vw; transform: translateY(calc(125 * var(--vh))) skewX(-9deg); }
+.hub-window:nth-child(3) { left: 42vw; }
+.is-on .hub-window { transform: skewX(-9deg); }
+.hub-window img {
+    position: absolute;
+    left: -22%;
+    width: 144%;
+    height: 100%;
+    object-fit: cover;
+    transform: skewX(9deg);
+}
+.hub-card {
+    position: absolute;
+    left: 2.5vw;
+    bottom: calc(8 * var(--vh));
+    max-width: 46vw;
+    padding: 1.1rem 1.8rem 1.2rem;
+    font-weight: 700;
+    font-size: clamp(15px, 1.35vw, 24px);
+    line-height: 1.4;
+    background: var(--bg-blush);
+    border: 5px solid var(--text-ink);
+    border-radius: 34px 26px 38px 24px;
+    box-shadow: 9px 9px 0 var(--text-ink);
+    transform: translateX(-60vw) rotate(-3deg);
+}
+.is-on .hub-card { transform: rotate(-3deg); }
+.hub-card b { display: block; font: 700 clamp(34px, 5vw, 92px)/1 'Fredoka', sans-serif; }
+
+/* ---- Socials: the handle, repeated ---- */
+.hub-handle {
+    position: absolute;
+    left: 2.5vw;
+    top: 50%;
+    font: 700 min(8.6vw, calc(24 * var(--vh)))/1 'Fredoka', sans-serif;
+    white-space: nowrap;
+    color: var(--bg-blush);
+    -webkit-text-stroke: .06em var(--text-ink);
+    paint-order: stroke fill;
+    text-shadow: .3em 1.12em 0 var(--ghost), -.3em -1.12em 0 var(--ghost), .6em 2.24em 0 var(--ghost), -.6em -2.24em 0 var(--ghost), .9em 3.36em 0 var(--ghost), -.9em -3.36em 0 var(--ghost);
+    pointer-events: none;
+    transform: translate(-80vw, -50%) rotate(-7deg);
+}
+.hub-handle.is-on { transform: translate(0, -50%) rotate(-7deg); }
+
+/* ---- The fan ---- */
+.hub-anchor { position: absolute; left: var(--ax); top: var(--ay); width: 0; height: 0; z-index: 5; font-size: var(--fan); }
 
 .hub-photo {
-    position: absolute; left: 0; top: 0;
-    transform: translate(-50%, -50%);
-    width: 290px; height: 290px;
+    position: absolute;
+    left: -3.3em;
+    top: -3.3em;
+    width: 6.6em;
+    height: 6.6em;
     border-radius: 50%;
     overflow: hidden;
-    border: 5px solid var(--text-ink);
-    box-shadow: 12px 12px 0 rgba(58, 42, 36, .20);
-    z-index: 12;
-    display: block;
-    transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+    border: .1em solid var(--text-ink);
+    box-shadow: .22em .22em 0 var(--shade);
+    z-index: 7;
 }
-.hub-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hub-photo:hover, .hub-photo:focus-visible { transform: translate(-50%, -50%) scale(1.04) rotate(-2deg); }
+/* Backed and rounded here, not on the link: in the page fall the two drop as separate pieces. */
+.hub-photo img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; background: var(--slime-pink-light); }
+.hub-photo:focus-visible { outline: 3px solid var(--text-ink); outline-offset: 4px; }
 
 .hub-item {
+    --size: 1;
+    /* Pads every link to the same height, as tall as the gaps in the fan allow, so the small words are easy to tap. */
+    --pad: max(.1em, calc((.84 * var(--fan) - 1em) / 2));
     position: absolute;
-    transform-origin: 100% 50%;
-    transform: translate(-100%, -50%) rotate(var(--rot)) scale(1);
-    transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), opacity .28s ease;
-    z-index: 15;
+    right: 0;
+    top: 0;
+    z-index: 8;
+    padding: var(--pad) 0;
     white-space: nowrap;
     text-decoration: none;
-}
-
-/*
- * Fix wave, Finding 1 (WCAG 2.4.7): .hub-item used to set `outline: none`,
- * on the assumption that the scale/opacity emphasis below was the focus
- * indicator. It is not a sufficient one on its own -- the mobile block
- * (max-width: 899px) cancels both the transform and the sibling dimming, and
- * `prefers-reduced-motion: reduce` cancels the transform on the focused
- * element itself, leaving a focused link pixel-identical to an unfocused one
- * in both cases. A single explicit outline here covers every width and both
- * motion preferences; the emphasis treatment stays as an enhancement on top.
- * Deliberately NOT repeated inside the mobile / reduced-motion blocks: they
- * never override `outline`, so a copy there would be dead CSS (spec section 8).
- */
-.hub-item:focus-visible {
-    outline: 3px solid var(--text-ink);
-    outline-offset: 4px;
-}
-
-/*
- * Deviation from task-4-brief.md, re-keyed in fix round 1 per controller
- * ruling on Finding 4: Landing.jsx (Task 3) used to carry each item's fan
- * position (left/top) and identity (--rot/--fs/--c/--stroke/--blobw/
- * --blobx) as an inline `style` attribute. This site's CSP has no
- * 'unsafe-inline' and no hash/nonce for style-src (see
- * scripts/render-pages.js CSP constant), so the browser silently drops
- * every inline style attribute on the page -- the fan values never reached
- * the DOM. The initial Task 4 fix restored them via [href="..."] attribute
- * selectors; fix round 1 replaces that with a stable `hub-item--<key>`
- * modifier class (matching the `.hub-slab--teal` convention already used
- * in this file) so the geometry has exactly one source of truth and does
- * not go stale silently if an href ever changes.
- */
-.hub-item--gallery {
-    left: -113px; top: -106px;
-    --rot: 43deg; --fs: 44px; --c: var(--slime-teal); --stroke: 3px; --blobw: 290px; --blobx: 34%;
-}
-.hub-item--commissions {
-    left: -142px; top: -62px;
-    --rot: 23deg; --fs: 44px; --c: var(--slime-honey); --stroke: 3px; --blobw: 338px; --blobx: 32%;
-}
-.hub-item--instagram {
-    left: -154px; top: -21px;
-    --rot: 8deg; --fs: 26px; --c: var(--slime-pink); --stroke: 2px; --blobw: 170px;
-}
-.hub-item--twitter {
-    left: -155px; top: 10px;
-    --rot: -4deg; --fs: 24px; --c: var(--slime-lavender); --stroke: 2px; --blobw: 150px;
-}
-.hub-item--bluesky {
-    left: -150px; top: 39px;
-    --rot: -15deg; --fs: 23px; --c: var(--slime-teal); --stroke: 2px; --blobw: 145px;
-}
-.hub-item--telegram {
-    left: -141px; top: 64px;
-    --rot: -25deg; --fs: 21px; --c: var(--slime-tabby); --stroke: 2px; --blobw: 135px;
-}
-.hub-item--toyhouse {
-    left: -129px; top: 87px;
-    --rot: -34deg; --fs: 20px; --c: var(--slime-pink); --stroke: 2px; --blobw: 125px;
-}
-.hub-item--steam {
-    left: -113px; top: 106px;
-    --rot: -43deg; --fs: 19px; --c: var(--slime-lavender); --stroke: 2px; --blobw: 115px;
-}
-
-.hub-word {
-    position: relative;
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 700;
-    font-size: var(--fs);
-    line-height: 1;
-    color: var(--c);
-    -webkit-text-stroke: var(--stroke) var(--text-ink);
-    paint-order: stroke fill;
+    font: 700 var(--fs)/1 'Fredoka', sans-serif;
+    font-kerning: none; /* the halo is one run of text, the word is loose letters: kerning would shift one off the other */
     text-transform: uppercase;
-    letter-spacing: -.5px;
-    filter: drop-shadow(3px 3px 0 rgba(58, 42, 36, .20));
+    letter-spacing: -.01em;
+    transform-origin: 100% 50%;
+    transform: translateY(-50%) rotate(var(--rot)) translateX(calc(-3.62 * var(--fan))) scale(var(--size));
 }
+/* An outline rather than only the emphasis below, so focus shows at every width and motion setting (WCAG 2.4.7). */
+.hub-item:focus-visible { outline: 3px solid var(--text-ink); outline-offset: 4px; }
 
-.hub-blob {
+.hub-item--gallery { --rot: 47deg; --fs: 1.06em; --c: var(--slime-cherry); }
+.hub-item--commissions { --rot: 25deg; --fs: 1em; --c: var(--slime-pink); }
+.hub-item--instagram { --rot: 8deg; --fs: .66em; --c: var(--fur); }
+.hub-item--twitter { --rot: -5deg; --fs: .62em; --c: var(--slime-cherry); }
+.hub-item--bluesky { --rot: -17deg; --fs: .6em; --c: var(--slime-pink); }
+.hub-item--telegram { --rot: -29deg; --fs: .58em; --c: var(--raspberry); }
+.hub-item--toyhouse { --rot: -41deg; --fs: .56em; --c: var(--bubblegum); }
+.hub-item--steam { --rot: -53deg; --fs: .56em; --c: var(--slime-cherry); }
+
+.hub-word { position: relative; color: var(--c); -webkit-text-stroke: .075em var(--text-ink); paint-order: stroke fill; }
+.hub-halo {
     position: absolute;
-    top: 50%; left: var(--blobx, 50%);
-    width: var(--blobw); height: var(--blobw);
-    transform: translate(-50%, -50%) scale(.5) rotate(0deg);
-    opacity: 0;
-    transition: transform .34s cubic-bezier(.34, 1.56, .64, 1), opacity .34s ease;
+    right: 0;
+    top: var(--pad);
     z-index: -1;
-    pointer-events: none;
+    color: var(--bg-blush);
+    -webkit-text-stroke: .36em var(--bg-blush);
+    filter: drop-shadow(.07em .09em 0 var(--shade));
 }
 
-/*
- * Deviation from task-4-brief.md, fix round 1 Finding 1 (spec section 4): the
- * brief put the hovered/focused .hub-item at z-index: 24, above
- * .hub-photo's 12. .hub-item establishes its own stacking context
- * (position + z-index), so its child .hub-blob can never paint below
- * .hub-photo no matter what z-index the blob itself carries -- the whole
- * item, blob included, paints as one unit at the item's z-index. Spec section 4
- * requires the photo to stay fully visible under every item's hover/
- * focus-visible state, so the active item now drops below the photo's 12
- * instead of rising above it: the photo's opaque circle
- * then occludes whatever part of the blob would otherwise sit under the
- * face, at every width where blobs render, without shrinking the blobs or
- * touching their x-bias.
- *
- * The same one-unit painting decides the active blob against the other
- * words: it can only go under them if the whole active item does. So the
- * active item drops to z-index: 6 and the de-emphasised siblings sit at 8,
- * which lays the hover blob under every word in the fan, not only its own.
- */
-.hub-item:hover, .hub-item:focus-visible {
-    transform: translate(-100%, -50%) rotate(var(--rot)) scale(1.18);
-    z-index: 6;
+/* Hover only where a pointer can really hover: a tapped link keeps :hover on touch screens. */
+@media (hover: hover) {
+    .hub-item:hover { --size: 1.2; z-index: 9; }
+    .hub-nav:has(.hub-item:hover) .hub-item:not(:hover) { --size: .86; --c: var(--bg-blush); }
 }
-.hub-item:hover .hub-blob, .hub-item:focus-visible .hub-blob {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1) rotate(6deg);
-    animation: hub-blob-pulse 2.6s ease-in-out infinite;
-}
-.hub-nav:has(.hub-item:hover) .hub-item:not(:hover),
-.hub-nav:has(.hub-item:focus-visible) .hub-item:not(:focus-visible) {
-    transform: translate(-100%, -50%) rotate(var(--rot)) scale(.84);
-    opacity: .42;
-    z-index: 8;
+.hub-item:focus-visible { --size: 1.2; z-index: 9; }
+
+/* Portrait screens: the fan hangs off the right edge and scenes use the top. */
+@media (max-aspect-ratio: 1/1) {
+    .hub { --ax: 100%; --ay: 70%; --fan: min(9.4vw, calc(5.1 * var(--vh))); }
+
+    .hub-row { font-size: min(27vw, calc(14 * var(--vh))); }
+    .hub-row:nth-child(even) { -webkit-text-stroke-width: 3px; }
+    .hub-name { left: 4vw; top: calc(16 * var(--vh)); font-size: min(25vw, calc(14 * var(--vh))); }
+
+    .hub-window { top: calc(-3 * var(--vh)); bottom: auto; left: -5vw; width: 34vw; height: calc(40 * var(--vh)); border-width: 5px; }
+    .hub-window:nth-child(2) { left: 31vw; }
+    .hub-window:nth-child(3) { left: 67vw; width: 42vw; }
+    .hub-card { left: 3vw; bottom: calc(67 * var(--vh)); max-width: 80vw; padding: .5rem 1.1rem .6rem; font-size: clamp(14px, 2.4vw, 24px); transform: translateX(-120vw) rotate(-3deg); }
+    .hub-card b { font-size: min(9vw, calc(5 * var(--vh))); }
+    .hub-handle { top: calc(22 * var(--vh)); font-size: 14vw; transform: translate(-120vw, -50%) rotate(-7deg); }
+
+    .hub-item--gallery { --rot: 60deg; }
+    .hub-item--commissions { --rot: 34deg; }
+    .hub-item--instagram { --rot: 15deg; }
+    .hub-item--twitter { --rot: 0deg; }
+    .hub-item--bluesky { --rot: -14deg; }
+    .hub-item--telegram { --rot: -28deg; }
+    .hub-item--toyhouse { --rot: -42deg; }
+    .hub-item--steam { --rot: -56deg; }
 }
 
-@keyframes hub-blob-pulse {
-    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(5deg); }
-    50% { transform: translate(-50%, -50%) scale(1.05) rotate(9deg); }
+/* A phone on its side: there is height to spare, so the fan grows to keep its words tappable. */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+    .hub { --ay: 54%; --fan: min(4.7vw, calc(8.2 * var(--vh))); }
+    .hub-name { font-size: min(13.5vw, calc(30 * var(--vh))); }
+    .hub-card { bottom: calc(5 * var(--vh)); padding: .5rem 1.1rem .6rem; font-size: 14px; }
+    .hub-card b { font-size: 28px; }
 }
 
-/*
- * The hub scales as one unit rather than re-laying out, so the fan keeps
- * pace with the canvas instead of huddling against the right edge on a big
- * monitor. Spec section 1 originally stopped at scale(1) for everything
- * >=1200px, which left roughly half of a 1440-wide screen as bare slabs.
- * The anchor is a 0x0 point, so its transform-origin is the anchor itself
- * and every word and the photo scale about it.
- *
- * Each step needs BOTH a width and a height, because height is the binding
- * constraint: the hovered Gallery blob reaches about 449px above the anchor
- * at scale(1), the anchor sits at 58% of the viewport, so a step is only
- * safe once the height clears roughly 790px x its own scale. The four
- * steps are tuned to clear that at 900, 1080, 1200 and 1440 -- the heights
- * real screens actually have. The rules run
- * in ascending order with no max-width, so the largest step whose two
- * conditions both hold is the one that wins, and a window too short for a
- * step simply falls back to the largest step it can afford -- down to
- * scale(1). That is what keeps the blob inside the viewport at every size
- * rather than sliced flat against the top.
- */
-/*
- * The same height rule running downward. Above 1200px the width-based
- * steps below leave the hub at scale(1), which still needs ~790px of
- * height to keep the hovered blob in frame; a 1280x720 laptop has 720.
- * These two only apply >=1200px so they cannot fight the narrower
- * width-based steps, and the upward steps all demand >=890px of height so
- * they cannot overlap these.
- */
-@media (min-width: 1200px) and (max-height: 819px) {
-    .hub-anchor { transform: scale(.9); }
+@media (prefers-reduced-motion: no-preference) {
+    .hub { transition: background-color .3s; }
+    .hub[data-scene=home] { animation: hub-hues 15s infinite; }
+    .hub-row { animation: hub-slide 44s linear infinite; }
+    .hub-row:nth-child(even) { animation-direction: reverse; animation-duration: 36s; }
+    .hub-name span { animation: hub-hop 4s cubic-bezier(.34, 1.56, .64, 1) infinite; }
+    .hub-name span:nth-child(2) { animation-delay: .09s; }
+    .hub-name span:nth-child(3) { animation-delay: .18s; }
+    .hub-name span:nth-child(4) { animation-delay: .27s; }
+    .hub-name span:nth-child(5) { animation-delay: .36s; }
+    .hub-name span:nth-child(6) { animation-delay: .45s; }
+    .hub-rows, .hub-name, .hub-window, .hub-card, .hub-handle, .hub-item { transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+    .hub-window { transition-timing-function: cubic-bezier(.2, 1.2, .4, 1); }
+    .hub-window:nth-child(2) { transition-delay: .05s; }
+    .hub-window:nth-child(3), .hub-card { transition-delay: .1s; }
+    .hub-item { transition-duration: .28s; }
 }
-@media (min-width: 1200px) and (max-height: 710px) {
-    .hub-anchor { transform: scale(.8); }
+@keyframes hub-hues {
+    0%, 30%, 100% { background-color: var(--slime-pink); }
+    33%, 63% { background-color: var(--slime-cherry); }
+    66%, 97% { background-color: var(--bubblegum); }
 }
-@media (min-width: 1400px) and (min-height: 890px) {
-    .hub-anchor { transform: scale(1.12); }
-}
-@media (min-width: 1750px) and (min-height: 1075px) {
-    .hub-anchor { transform: scale(1.36); }
-}
-@media (min-width: 2000px) and (min-height: 1185px) {
-    .hub-anchor { transform: scale(1.5); }
-}
-@media (min-width: 2400px) and (min-height: 1385px) {
-    .hub-anchor { transform: scale(1.75); }
-}
-@media (max-width: 1199px) and (min-width: 1000px) {
-    .hub-anchor { transform: scale(.82); }
-}
-@media (max-width: 999px) and (min-width: 900px) {
-    .hub-anchor { transform: scale(.72); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hub-item, .hub-blob, .hub-photo { transition: opacity .2s ease; }
-    .hub-item:hover, .hub-item:focus-visible {
-        transform: translate(-100%, -50%) rotate(var(--rot));
-    }
-    .hub-photo:hover, .hub-photo:focus-visible { transform: translate(-50%, -50%); }
-    .hub-item:hover .hub-blob, .hub-item:focus-visible .hub-blob {
-        animation: none;
-        transform: translate(-50%, -50%) scale(1);
-    }
-    .hub-nav:has(.hub-item:hover) .hub-item:not(:hover),
-    .hub-nav:has(.hub-item:focus-visible) .hub-item:not(:focus-visible) {
-        transform: translate(-100%, -50%) rotate(var(--rot));
-        opacity: .42;
-    }
-}
-
-@media (max-width: 899px) {
-    .hub { min-height: auto; padding: 30px 20px 50px; }
-    .hub-slab--honey { display: none; }
-    .hub-anchor {
-        position: static;
-        width: auto; height: auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-    .hub-photo {
-        position: static;
-        transform: none;
-        width: 180px; height: 180px;
-        margin-bottom: 26px;
-    }
-    .hub-photo:hover, .hub-photo:focus-visible { transform: none; }
-    .hub-nav {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 18px;
-        width: 100%;
-        max-width: 320px;
-    }
-    .hub-item {
-        /*
-         * Deviation from task-4-brief.md: the brief used `position: static`
-         * here. Fix round 1, Finding 2 restores a decorative .hub-blob
-         * behind Gallery/Commissions on mobile, and that blob is
-         * `position: absolute` (unchanged from desktop) -- it needs a
-         * positioned containing block to anchor to instead of escaping to
-         * the viewport. `position: relative` gives its blob that
-         * containing block. Unlike `static`, `relative` does NOT ignore
-         * left/top -- without resetting them, every .hub-item--<key>'s
-         * desktop fan offset (e.g. gallery's left:-113px/top:-106px) would
-         * still apply and shove the item out of the mobile list, so both
-         * are forced back to auto here.
-         */
-        position: relative;
-        left: auto; top: auto;
-        transform: none;
-    }
-    .hub-item:hover, .hub-item:focus-visible { transform: none; }
-    .hub-nav:has(.hub-item:hover) .hub-item:not(:hover),
-    .hub-nav:has(.hub-item:focus-visible) .hub-item:not(:focus-visible) {
-        transform: none;
-        opacity: 1;
-    }
-    .hub-item .hub-blob { display: none; }
-    .hub-item--gallery .hub-word,
-    .hub-item--commissions .hub-word { font-size: 34px; }
-    .hub-word { font-size: 22px; }
-
-    /*
-     * Fix round 1, Finding 2 (spec section 3): there is no hover on touch, so
-     * Gallery and Commissions keep a static, non-pulsing flat blob behind
-     * their word as decoration; the other six items stay hidden above.
-     * The component itself renders whichever SVG variant the build data
-     * picked (PreviewBlob with real art, or FlatBlob) -- CSS can't swap
-     * that at a breakpoint. So on this width, force PreviewBlob to read as
-     * "flat": hide its <image> tiles and take its tint rect to full
-     * opacity. FlatBlob is untouched by this (it has no <image>/no rect
-     * to hide) and renders as designed either way. The one visible
-     * difference from a true FlatBlob is PreviewBlob's sticker outline
-     * stroke, which stays -- accepted as a minor, invisible-at-a-glance
-     * approximation rather than a JSX change outside this round's
-     * authorised scope.
-     *
-     * Fix round 2: the blob was centred at top:50%/left:50% of
-     * .hub-item's own box, but that box has no explicit height -- it
-     * collapses to its only in-flow child, the word (~34px). Centring a
-     * 100px blob on a 34px box overflowed ~33px above and below,
-     * colliding with the photo's margin above Gallery and with
-     * Commissions' row below, and the two blobs overlapped each other.
-     * Fixing the box, not the blob: these two items get an explicit
-     * min-height matching the blob's own height, so the blob's 50%/50%
-     * centre resolves against a box exactly as tall as the blob, and
-     * `display:flex; align-items:center` centres the word inside that
-     * same box so word and blob share one visual centre. Blob and box
-     * height are both 100px, so the blob's edges land exactly on the
-     * item's own box edges -- no overflow into the 18px row gap above or
-     * below, at any width in this branch (this is a box-height fix, not a
-     * viewport-width one).
-     */
-    .hub-item--gallery,
-    .hub-item--commissions {
-        display: flex;
-        align-items: center;
-        min-height: 100px;
-    }
-    .hub-item--gallery .hub-blob,
-    .hub-item--commissions .hub-blob {
-        display: block;
-        position: absolute;
-        top: 50%; left: 50%;
-        width: 100px; height: 100px;
-        transform: translate(-50%, -50%);
-        opacity: 1;
-        animation: none;
-        transition: none;
-        z-index: -1;
-    }
-    .hub-item--gallery .hub-blob image,
-    .hub-item--commissions .hub-blob image { display: none; }
-    .hub-item--gallery .hub-blob rect,
-    .hub-item--commissions .hub-blob rect { opacity: 1; }
+@keyframes hub-slide { to { transform: translateX(-50%); } }
+@keyframes hub-hop {
+    0%, 14%, 100% { transform: var(--lean); }
+    6% { transform: translateY(-.2em) var(--lean); }
 }
 
 .wave-text-letter {
@@ -681,11 +571,10 @@ a.enlarge-link {
 /*
  * Two trigger surfaces, one animation. A page heading waves when the heading
  * itself is hovered. The landing hub's nav words wave from their whole link
- * instead -- hovering a .hub-item already scales the word, reveals the blob
- * and dims its siblings, and the wave belongs with those rather than firing
- * off its own smaller target inside the same link. :focus-visible is listed
- * so the keyboard gets the same treatment the pointer does, matching how
- * .hub-blob is already revealed for both.
+ * instead -- hovering a .hub-item already scales the word and shrinks its
+ * siblings, and the wave belongs with those rather than firing off its own
+ * smaller target inside the same link. :focus-visible is listed so the
+ * keyboard gets the same treatment the pointer does.
  *
  * :where() keeps the whole trigger list at zero specificity, so this rule
  * weighs the same as a bare .wave-text-letter selector. That is what lets
@@ -848,15 +737,15 @@ a.enlarge-link {
  * a change of section transitions instead of snapping.
  * ------------------------------------------------------------------------ */
 .site-bar {
-    --bar-base: var(--slime-teal);
-    --bar-light: var(--slime-teal-light);
-    --bar-dark: var(--slime-teal-dark);
+    --bar-base: var(--slime-cherry);
+    --bar-light: var(--slime-cherry-light);
+    --bar-dark: var(--slime-cherry-dark);
     position: relative;
 }
-.site-bar--teal { --bar-base: var(--slime-teal); --bar-light: var(--slime-teal-light); --bar-dark: var(--slime-teal-dark); }
-.site-bar--honey { --bar-base: var(--slime-honey); --bar-light: var(--slime-honey-light); --bar-dark: var(--slime-honey-dark); }
-.site-bar--tabby { --bar-base: var(--slime-tabby); --bar-light: var(--slime-tabby-light); --bar-dark: var(--slime-tabby-dark); }
-.site-bar--lavender { --bar-base: var(--slime-lavender); --bar-light: var(--slime-lavender-light); --bar-dark: var(--slime-lavender-dark); }
+.site-bar--cherry { --bar-base: var(--slime-cherry); --bar-light: var(--slime-cherry-light); --bar-dark: var(--slime-cherry-dark); }
+.site-bar--pink { --bar-base: var(--slime-pink); --bar-light: var(--slime-pink-light); --bar-dark: var(--slime-pink-dark); }
+.site-bar--coral { --bar-base: var(--slime-coral); --bar-light: var(--slime-coral-light); --bar-dark: var(--slime-coral-dark); }
+.site-bar--rose { --bar-base: var(--slime-rose); --bar-light: var(--slime-rose-light); --bar-dark: var(--slime-rose-dark); }
 
 .site-bar__ribbon {
     position: absolute;
@@ -903,10 +792,10 @@ a.enlarge-link {
 }
 
 .site-bead {
-    --bead-base: var(--slime-teal);
-    --bead-light: var(--slime-teal-light);
-    --bead-dark: var(--slime-teal-dark);
-    --bead-ink: var(--slime-teal-ink);
+    --bead-base: var(--slime-cherry);
+    --bead-light: var(--slime-cherry-light);
+    --bead-dark: var(--slime-cherry-dark);
+    --bead-ink: var(--surface);
     position: relative;
     display: grid;
     place-items: center;
@@ -919,10 +808,10 @@ a.enlarge-link {
     font-size: 17px;
     letter-spacing: .02em;
 }
-.site-bead--teal { --bead-base: var(--slime-teal); --bead-light: var(--slime-teal-light); --bead-dark: var(--slime-teal-dark); --bead-ink: var(--slime-teal-ink); }
-.site-bead--honey { --bead-base: var(--slime-honey); --bead-light: var(--slime-honey-light); --bead-dark: var(--slime-honey-dark); --bead-ink: var(--slime-honey-ink); }
-.site-bead--tabby { --bead-base: var(--slime-tabby); --bead-light: var(--slime-tabby-light); --bead-dark: var(--slime-tabby-dark); --bead-ink: var(--slime-tabby-ink); }
-.site-bead--lavender { --bead-base: var(--slime-lavender); --bead-light: var(--slime-lavender-light); --bead-dark: var(--slime-lavender-dark); --bead-ink: var(--slime-lavender-ink); }
+.site-bead--cherry { --bead-base: var(--slime-cherry); --bead-light: var(--slime-cherry-light); --bead-dark: var(--slime-cherry-dark); --bead-ink: var(--surface); }
+.site-bead--pink { --bead-base: var(--slime-pink); --bead-light: var(--slime-pink-light); --bead-dark: var(--slime-pink-dark); --bead-ink: var(--slime-pink-ink); }
+.site-bead--coral { --bead-base: var(--slime-coral); --bead-light: var(--slime-coral-light); --bead-dark: var(--slime-coral-dark); --bead-ink: var(--slime-coral-ink); }
+.site-bead--rose { --bead-base: var(--slime-rose); --bead-light: var(--slime-rose-light); --bead-dark: var(--slime-rose-dark); --bead-ink: var(--slime-rose-ink); }
 
 .site-bead__blob {
     position: absolute;
@@ -1004,11 +893,11 @@ a.enlarge-link {
     aspect-ratio: 1;
     border-radius: 22px;
     overflow: hidden;
-    background: var(--slime-teal-light);
+    background: var(--slime-cherry-light);
     color: inherit;
     text-decoration: none;
 }
-.gallery-tile:focus-visible { outline: 3px solid var(--slime-teal-dark); outline-offset: 3px; }
+.gallery-tile:focus-visible { outline: 3px solid var(--slime-cherry-dark); outline-offset: 3px; }
 
 .gallery-tile__image {
     width: 100%;
@@ -1023,7 +912,7 @@ a.enlarge-link {
     bottom: 10px;
     max-width: calc(100% - 20px);
     padding: 7px 16px 8px 14px;
-    background: var(--bg-cream);
+    background: var(--bg-blush);
     border-radius: 26px 34px 30px 20px / 28px 20px 32px 24px;
 }
 
@@ -1033,7 +922,7 @@ a.enlarge-link {
     font-weight: 700;
     font-size: 20px;
     line-height: 1.1;
-    color: var(--slime-teal-ink);
+    color: var(--slime-cherry-ink);
 }
 
 .gallery-tile__bio {
@@ -1109,16 +998,16 @@ a.enlarge-link {
 .character-back {
     font-weight: 700;
     font-size: 14px;
-    color: var(--slime-teal-ink);
+    color: var(--slime-cherry-ink);
     text-decoration: none;
 }
 .character-back:hover { text-decoration: underline; }
-.character-back:focus-visible { outline: 3px solid var(--slime-teal-dark); outline-offset: 2px; border-radius: 6px; }
+.character-back:focus-visible { outline: 3px solid var(--slime-cherry-dark); outline-offset: 2px; border-radius: 6px; }
 
 .character-name {
     font-size: 40px;
     line-height: 1.05;
-    color: var(--slime-teal-ink);
+    color: var(--slime-cherry-ink);
     margin: 6px 0 2px;
 }
 
@@ -1195,8 +1084,8 @@ a.enlarge-link {
 .commissions-offer {
     margin-top: 10px;
     padding: 10px 16px;
-    background: var(--slime-honey-light);
-    color: var(--slime-honey-ink);
+    background: var(--slime-pink-light);
+    color: var(--slime-pink-ink);
     font-weight: 700;
     white-space: pre-line;
     border-radius: 22px 28px 20px 26px;
@@ -1205,7 +1094,7 @@ a.enlarge-link {
 .past-work-title,
 .tier-category__title {
     font-size: 22px;
-    color: var(--slime-honey-ink);
+    color: var(--slime-pink-ink);
     padding: 18px 14px 8px;
 }
 
@@ -1233,7 +1122,7 @@ a.enlarge-link {
     font-family: 'Fredoka', sans-serif;
     font-weight: 600;
     font-size: 14px;
-    color: var(--slime-honey-ink);
+    color: var(--slime-pink-ink);
 }
 .tiers--overflowing .tiers__hint { display: flex; }
 
@@ -1243,10 +1132,10 @@ a.enlarge-link {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--slime-honey-light);
+    background: var(--slime-pink-light);
     transition: width .2s ease, background-color .2s ease;
 }
-.tiers__dot.is-active { width: 22px; border-radius: 6px; background: var(--slime-honey-dark); }
+.tiers__dot.is-active { width: 22px; border-radius: 6px; background: var(--slime-pink-dark); }
 
 .tiers__strip {
     display: flex;
@@ -1255,12 +1144,12 @@ a.enlarge-link {
     scroll-snap-type: x mandatory;
     padding: 0 0 12px;
     scrollbar-width: thin;
-    scrollbar-color: var(--slime-honey-dark) var(--slime-honey-light);
+    scrollbar-color: var(--slime-pink-dark) var(--slime-pink-light);
 }
 .tiers__strip::-webkit-scrollbar { height: 8px; }
-.tiers__strip::-webkit-scrollbar-track { background: var(--slime-honey-light); border-radius: 8px; }
-.tiers__strip::-webkit-scrollbar-thumb { background: var(--slime-honey-dark); border-radius: 8px; }
-.tiers__strip:focus-visible { outline: 3px solid var(--slime-honey-dark); outline-offset: 3px; border-radius: 12px; }
+.tiers__strip::-webkit-scrollbar-track { background: var(--slime-pink-light); border-radius: 8px; }
+.tiers__strip::-webkit-scrollbar-thumb { background: var(--slime-pink-dark); border-radius: 8px; }
+.tiers__strip:focus-visible { outline: 3px solid var(--slime-pink-dark); outline-offset: 3px; border-radius: 12px; }
 
 .tier {
     flex: 0 0 calc((100% - 28px) / 3);
@@ -1281,7 +1170,7 @@ a.enlarge-link {
     margin-top: 10px;
     font-size: 21px;
     line-height: 1.15;
-    color: var(--slime-honey-ink);
+    color: var(--slime-pink-ink);
 }
 
 .tier__price {
@@ -1291,8 +1180,8 @@ a.enlarge-link {
     font-family: 'Fredoka', sans-serif;
     font-weight: 700;
     font-size: 15px;
-    color: var(--slime-honey-ink);
-    background: var(--slime-honey);
+    color: var(--slime-pink-ink);
+    background: var(--slime-pink);
     border-radius: 16px 22px 18px 14px / 18px 14px 20px 16px;
 }
 
@@ -1348,7 +1237,7 @@ a.enlarge-link {
 
 .queue-card {
     padding: 12px 14px;
-    background: var(--slime-tabby-light);
+    background: var(--slime-coral-light);
     border-radius: 22px 26px 20px 24px;
 }
 
@@ -1361,7 +1250,7 @@ a.enlarge-link {
 .queue-card__meta {
     margin-top: 2px;
     font-size: 13px;
-    color: var(--slime-tabby-ink);
+    color: var(--slime-coral-ink);
 }
 
 .queue-track {
@@ -1373,31 +1262,31 @@ a.enlarge-link {
     flex: 0 0 auto;
     width: 14px;
     height: 14px;
-    background: var(--bg-cream);
+    background: var(--bg-blush);
     border-radius: 48% 52% 45% 55% / 55% 45% 52% 48%;
 }
-.queue-track__bead.is-past { background: var(--slime-tabby); }
+.queue-track__bead.is-past { background: var(--slime-coral); }
 .queue-track__bead.is-current {
     width: 24px;
     height: 22px;
-    background: var(--slime-tabby);
-    box-shadow: 0 0 0 3px var(--slime-tabby-dark);
+    background: var(--slime-coral);
+    box-shadow: 0 0 0 3px var(--slime-coral-dark);
 }
 .queue-track__bar {
     flex: 1 1 auto;
     height: 4px;
     margin: 0 3px;
     border-radius: 2px;
-    background: var(--bg-cream);
+    background: var(--bg-blush);
 }
-.queue-track__bar.is-past { background: var(--slime-tabby); }
+.queue-track__bar.is-past { background: var(--slime-coral); }
 
 .queue-card__stage {
     margin-top: 6px;
     font-family: 'Fredoka', sans-serif;
     font-weight: 700;
     font-size: 13px;
-    color: var(--slime-tabby-ink);
+    color: var(--slime-coral-ink);
 }
 
 .queue-card--finished { background: var(--surface-muted); }
@@ -1448,15 +1337,15 @@ a.enlarge-link {
     border-radius: 14px;
     font-weight: 700;
     font-size: 14px;
-    color: var(--slime-lavender-ink);
+    color: var(--slime-rose-ink);
     text-decoration: none;
 }
-.tos-index__link:hover { background: var(--slime-lavender-light); }
+.tos-index__link:hover { background: var(--slime-rose-light); }
 .tos-index__link.is-current {
-    background: var(--slime-lavender-light);
-    box-shadow: inset 0 0 0 2px var(--slime-lavender-dark);
+    background: var(--slime-rose-light);
+    box-shadow: inset 0 0 0 2px var(--slime-rose-dark);
 }
-.tos-index__link:focus-visible { outline: 3px solid var(--slime-lavender-dark); outline-offset: 2px; }
+.tos-index__link:focus-visible { outline: 3px solid var(--slime-rose-dark); outline-offset: 2px; }
 
 .tos-num {
     display: inline-grid;
@@ -1464,8 +1353,8 @@ a.enlarge-link {
     flex: 0 0 auto;
     width: 24px;
     height: 22px;
-    background: var(--slime-lavender);
-    color: var(--slime-lavender-ink);
+    background: var(--slime-rose);
+    color: var(--slime-rose-ink);
     font-family: 'Fredoka', sans-serif;
     font-weight: 700;
     font-size: 12px;
@@ -1502,7 +1391,7 @@ a.enlarge-link {
     gap: 10px;
     margin-bottom: 6px;
     font-size: 21px;
-    color: var(--slime-lavender-ink);
+    color: var(--slime-rose-ink);
 }
 .tos-point__title .tos-num { width: 32px; height: 30px; font-size: 15px; }
 .tos-point__body {
@@ -1518,7 +1407,7 @@ a.enlarge-link {
     font-size: 15px;
     line-height: 1.6;
 }
-.tos-point__bullets li::marker { color: var(--slime-lavender-dark); }
+.tos-point__bullets li::marker { color: var(--slime-rose-dark); }
 
 @media (max-width: 899px) {
     .tos { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 6px 14px 0; }
@@ -1535,7 +1424,7 @@ a.enlarge-link {
         padding: 5px 12px;
         font-size: 13px;
         white-space: nowrap;
-        background: var(--slime-lavender-light);
+        background: var(--slime-rose-light);
         border-radius: 16px 20px 14px 18px;
     }
     .tos-index__link .tos-num { width: 20px; height: 19px; font-size: 11px; }

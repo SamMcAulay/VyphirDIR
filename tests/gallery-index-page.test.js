@@ -5,8 +5,8 @@ import Gallery from '../src/pages/Gallery.jsx';
 
 const html = renderToStaticMarkup(<Gallery />);
 
-test('wraps the page in the teal page frame', () => {
-    assert.match(html, /^<div class="page-teal page-frame">/);
+test('wraps the page in the cherry page frame', () => {
+    assert.match(html, /^<div class="page-cherry page-frame">/);
 });
 
 test('keeps a visually hidden page heading', () => {

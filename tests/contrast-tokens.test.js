@@ -25,15 +25,16 @@ function contrast(a, b) {
 
 // [text token, background token]: every pairing the page-layouts spec uses.
 const PAIRS = [
-    ['slime-teal-ink', 'slime-teal'], ['slime-teal-ink', 'slime-teal-light'], ['slime-teal-ink', 'bg-cream'],
-    ['slime-honey-ink', 'slime-honey'], ['slime-honey-ink', 'slime-honey-light'], ['slime-honey-ink', 'bg-cream'],
-    ['slime-tabby-ink', 'slime-tabby'], ['slime-tabby-ink', 'slime-tabby-light'],
-    ['slime-lavender-ink', 'slime-lavender'], ['slime-lavender-ink', 'slime-lavender-light'], ['slime-lavender-ink', 'bg-cream'],
-    ['slime-pink-ink', 'slime-pink'], ['slime-pink-ink', 'slime-pink-light'],
-    ['text-muted', 'bg-cream'], ['text-muted', 'slime-tabby-light'], ['text-muted', 'surface-muted'],
+    ['surface', 'slime-cherry'], ['slime-cherry-ink', 'slime-cherry-light'], ['slime-cherry-ink', 'bg-blush'], ['slime-cherry-dark', 'bg-blush'],
+    ['slime-pink-ink', 'slime-pink'], ['slime-pink-ink', 'slime-pink-light'], ['slime-pink-ink', 'bg-blush'],
+    ['slime-coral-ink', 'slime-coral'], ['slime-coral-ink', 'slime-coral-light'], ['slime-coral-dark', 'bg-blush'],
+    ['slime-rose-ink', 'slime-rose'], ['slime-rose-ink', 'slime-rose-light'], ['slime-rose-ink', 'bg-blush'],
+    ['surface', 'slime-rose-dark'], ['slime-rose-dark', 'bg-blush'],
+    ['slime-teal-ink', 'slime-teal-light'], ['slime-teal-ink', 'bg-blush'],
+    ['text-muted', 'bg-blush'], ['text-muted', 'slime-coral-light'], ['text-muted', 'surface-muted'],
     ['surface', 'text-muted'],
-    ['text-ink', 'bg-cream'], ['text-ink', 'slime-teal-light'], ['text-ink', 'slime-honey-light'],
-    ['text-ink', 'slime-tabby-light'], ['text-ink', 'slime-lavender-light'],
+    ['text-ink', 'bg-blush'], ['text-ink', 'slime-cherry-light'], ['text-ink', 'slime-pink-light'],
+    ['text-ink', 'slime-coral-light'], ['text-ink', 'slime-rose-light'],
 ];
 
 for (const [text, background] of PAIRS) {

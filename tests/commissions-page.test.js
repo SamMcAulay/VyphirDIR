@@ -16,8 +16,8 @@ const DATA = {
     pastWork: [{ url: 'https://example.com/p.png', caption: 'Comm for Owen' }],
 };
 
-test('wraps the page in the honey page frame with a hidden heading', () => {
-    assert.match(page, /^<div class="page-honey page-frame"><h1 class="sr-only">Commissions<\/h1>/);
+test('wraps the page in the pink page frame with a hidden heading', () => {
+    assert.match(page, /^<div class="page-pink page-frame"><h1 class="sr-only">Commissions<\/h1>/);
 });
 
 test('renders no panel, back link or queue and terms buttons', () => {

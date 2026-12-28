@@ -1,9 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Landing, { PreviewBlob } from '../src/pages/Landing.jsx';
+import Landing from '../src/pages/Landing.jsx';
 
-const POOLS = { gallery: ['g1.png', 'g2.png'], commissions: ['c1.png', 'c2.png'] };
+const POOLS = {
+    gallery: ['g1.png', 'g2.png'],
+    commissions: ['c1.png', 'c2.png'],
+    names: ['Vyphir', 'Pharron', 'Zephyr'],
+    open: true,
+    prices: ['Headshots €10+', 'Reference Sheets €60+'],
+};
 
 test('renders exactly eight nav links in spec order', () => {
     const html = renderToStaticMarkup(<Landing pools={POOLS} />);
@@ -30,8 +36,7 @@ test('wraps all eight nav links inside the nav element', () => {
 });
 
 // The hub-item--<key> modifier is the ONLY link between this markup and the
-// per-item geometry in public/styles.css (left/top/--rot/--fs/--c/--stroke/
-// --blobw/--blobx). The site's CSP has no 'unsafe-inline', so inline style
+// per-item geometry in public/styles.css (--rot/--fs/--c). The site's CSP has no 'unsafe-inline', so inline style
 // attributes are silently dropped and cannot be used instead. If this class
 // ever stops being emitted, all eight items collapse onto the hub anchor
 // with no other test noticing -- hence an exact, ordered assertion.
@@ -56,12 +61,6 @@ test('renders a single top-level heading naming the site', () => {
     assert.match(html, /<h1 class="sr-only">Sam(&#x27;|')s Directory<\/h1>/);
 });
 
-test('the preview tints use the per-item opacity from the spec', () => {
-    const html = renderToStaticMarkup(<Landing pools={POOLS} />);
-    const opacities = [...html.matchAll(/<rect [^>]*opacity="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(opacities, ['.34', '.32']);
-});
-
 test('external links open in a new tab with a safe rel', () => {
     const html = renderToStaticMarkup(<Landing pools={POOLS} />);
     const externals = html.match(/<a class="hub-item[^"]*"[^>]*href="https:\/\/[^"]+"[^>]*>/g) || [];
@@ -78,36 +77,32 @@ test('the photo is a link home labelled Home', () => {
 });
 
 /*
- * The four images per blob are drawn at random after mount, so the server
- * markup must not contain any: a draw during render would differ between the
- * server and the client and break hydration.
+ * The art is drawn at random after mount, so the server markup must not
+ * contain any: a draw during render would differ between the server and the
+ * client and break hydration.
  */
-test('server markup draws no preview art yet, but keeps the preview blobs', () => {
+test('server markup starts on the home scene with no art drawn yet', () => {
     const html = renderToStaticMarkup(<Landing pools={POOLS} />);
-    assert.doesNotMatch(html, /<image /);
-    assert.equal((html.match(/<clipPath id="hub-clip-/g) || []).length, 2);
+    assert.match(html, /^<link[^>]*><div class="hub" data-scene="home">|^<div class="hub" data-scene="home">/);
+    assert.doesNotMatch(html, /hub-window/);
 });
 
-test('a preview blob tiles the images it is given', () => {
-    const item = { key: 'gallery', blob: 1, tint: 'var(--slime-teal-light)', tintOpacity: '.34' };
-    const html = renderToStaticMarkup(<PreviewBlob item={item} images={['g1.png', 'g2.png']} />);
-    for (const url of ['g1.png', 'g2.png']) assert.match(html, new RegExp(`<image href="${url}"`));
+test('the cards take their words from the data', () => {
+    const open = renderToStaticMarkup(<Landing pools={POOLS} />);
+    assert.match(open, /<b>3 characters<\/b> Vyphir, Pharron and Zephyr</);
+    assert.match(open, /<b>Open now<\/b> Headshots €10\+, Reference Sheets €60\+</);
+    assert.match(renderToStaticMarkup(<Landing pools={{ ...POOLS, open: false }} />), /<b>Closed for now<\/b>/);
 });
 
-test('falls back to a flat blob when a pool is empty', () => {
-    const html = renderToStaticMarkup(<Landing pools={{ gallery: [], commissions: [] }} />);
-    assert.doesNotMatch(html, /<image /);
-    assert.doesNotMatch(html, /hub-clip-/);
+test('renders without cards when the data is missing', () => {
+    assert.doesNotMatch(renderToStaticMarkup(<Landing />), /hub-card/);
 });
 
-test('decorative slabs and blobs are hidden from assistive tech', () => {
+test('everything outside the fan is hidden from assistive tech', () => {
     const html = renderToStaticMarkup(<Landing pools={POOLS} />);
-    const slabs = html.match(/<div class="hub-slab[^"]*"[^>]*>/g) || [];
-    assert.equal(slabs.length, 3);
-    for (const tag of slabs) assert.match(tag, /aria-hidden="true"/);
-    for (const tag of html.match(/<svg class="hub-blob"[^>]*>/g) || []) {
-        assert.match(tag, /aria-hidden="true"/);
-    }
+    const layers = html.match(/<(?:div|p) class="hub-(?:rays|scene|handle)[^"]*"[^>]*>/g) || [];
+    assert.equal(layers.length, 10); // rays, three scenes, six handles
+    for (const tag of layers) assert.match(tag, /aria-hidden="true"/);
 });
 
 test('no longer renders the Panel wrapper, the bluesky feed or the preview strips', () => {

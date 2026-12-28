@@ -47,19 +47,35 @@ test('the pools never contain an NSFW url', () => {
 });
 
 test('the pools are empty for missing or empty data', () => {
-    assert.deepEqual(selectLandingPools(null, null), { gallery: [], commissions: [] });
-    assert.deepEqual(selectLandingPools({}, {}), { gallery: [], commissions: [] });
+    const empty = { gallery: [], commissions: [], names: [], open: false, prices: [] };
+    assert.deepEqual(selectLandingPools(null, null), empty);
+    assert.deepEqual(selectLandingPools({}, {}), empty);
     assert.deepEqual(
         selectLandingPools({ characters: [{ name: 'X', images: [{ url: 'x.png', nsfw: true }] }] }, { pastWork: [] }),
-        { gallery: [], commissions: [] }
+        { ...empty, names: ['X'] }
     );
 });
 
-test('pickPreviews takes four from each pool in shuffled order', () => {
+test('the card words are the names, the status and each category\'s lowest price', () => {
+    const { names, open, prices } = selectLandingPools(characters, {
+        status: true,
+        categories: [
+            { name: 'Headshots', tiers: [{ price: '€15+' }, { price: '€10+' }, { price: 'Ask me' }] },
+            { name: 'Sheets', tiers: [{ price: '€1,200' }, { price: '€900.50' }] },
+            { name: 'Unpriced', tiers: [{ price: '' }] },
+            { name: 'Empty' },
+        ],
+    });
+    assert.deepEqual(names, ['A', 'B', 'C', 'D', 'E', 'F', 'G']);
+    assert.equal(open, true);
+    assert.deepEqual(prices, ['Headshots €10+', 'Sheets €900.50']);
+});
+
+test('pickPreviews takes three from each pool in shuffled order', () => {
     const pools = { gallery: ['g1', 'g2', 'g3', 'g4', 'g5'], commissions: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'] };
     // random() -> 0 always swaps with index 0, which rotates the array left by one.
     const picked = pickPreviews(pools, () => 0);
-    assert.deepEqual(picked, { gallery: ['g2', 'g3', 'g4', 'g5'], commissions: ['c2', 'c3', 'c4', 'c5'] });
+    assert.deepEqual(picked, { gallery: ['g2', 'g3', 'g4'], commissions: ['c2', 'c3', 'c4'] });
 });
 
 test('pickPreviews draws differently for different random sources', () => {

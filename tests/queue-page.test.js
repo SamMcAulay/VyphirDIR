@@ -5,8 +5,8 @@ import Queue from '../src/pages/Queue.jsx';
 
 const html = renderToStaticMarkup(<Queue />);
 
-test('wraps the page in the tabby page frame with a hidden heading', () => {
-    assert.match(html, /^<div class="page-tabby page-frame"><h1 class="sr-only">Commission Queue<\/h1>/);
+test('wraps the page in the coral page frame with a hidden heading', () => {
+    assert.match(html, /^<div class="page-coral page-frame"><h1 class="sr-only">Commission Queue<\/h1>/);
 });
 
 test('renders no panel, back link or visible title', () => {
