@@ -2,19 +2,19 @@
   "points": [
     {
       "title": "Payments",
-      "body": "Payments can only be accepted via PayPal, and revolut. Any orders under €15 must be sent through friends and family, or alternative, where customer occurs any fees or extra charges.",
+      "body": "Payments can only be accepted via PayPal, and revolut. Any orders under €15 must be sent through friends and family, or alternative, where customer incurs any fees or extra charges.",
       "bullets": [
         {
           "type": "plain",
-          "text": "Customer agrees to pay the due amount before work begins, at of value lower, or equal to €75"
+          "text": "Customer agrees to pay the due amount before work begins, if the order is €75 or less"
         },
         {
           "type": "plain",
-          "text": "On orders above €75 cutomer has the option of agreeing on a payment plan, if 50% is put as a down payment, and this is agreed with myself before hand."
+          "text": "On orders above €75 customer has the option of agreeing on a payment plan, if 50% is put as a down payment, and this is agreed with myself beforehand."
         },
         {
           "type": "plain",
-          "text": "Cutomer accepts that the item will not be delivered if payment is not completed in full."
+          "text": "Customer accepts that the item will not be delivered if payment is not completed in full."
         }
       ]
     },
@@ -39,7 +39,7 @@
         },
         {
           "type": "yesno",
-          "text": "Fettish / Kink",
+          "text": "Fetish / Kink",
           "value": true
         },
         {
@@ -78,7 +78,7 @@
         },
         {
           "type": "plain",
-          "text": "revisions during colour and render phase, may only retain to markings, or detail added during colour phase. Customer accepts that no changes to line art, may be made during the colour stage. Same follows for any rendering"
+          "text": "revisions during colour and render phase, may only pertain to markings, or detail added during colour phase. Customer accepts that no changes to line art, may be made during the colour stage. Same follows for any rendering"
         }
       ]
     },
