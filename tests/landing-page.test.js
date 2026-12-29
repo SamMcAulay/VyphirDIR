@@ -152,3 +152,9 @@ test('emits no inline style attribute on the hub, which the CSP would silently d
     const html = renderToStaticMarkup(<Landing pools={POOLS} />);
     assert.doesNotMatch(html, /style=/);
 });
+
+// Upright phones show both strips at once and tell them apart by these classes.
+test('each art scene carries its own class', () => {
+    const html = renderToStaticMarkup(<Landing pools={POOLS} />);
+    for (const key of ['gallery', 'commissions']) assert.match(html, new RegExp(`class="hub-scene hub-scene--art hub-scene--${key}"`));
+});

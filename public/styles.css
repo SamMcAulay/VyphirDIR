@@ -305,9 +305,7 @@ a.enlarge-link {
  * the scene fills the whole screen (landing-takeover spec).
  *
  * --vh is the small viewport height where it exists, so a phone's address bar
- * never covers the bottom of the fan. Upright phones also cap it by the width:
- * Firefox on Android can report a height far taller than the screen, which
- * pushed five of the eight links off the bottom. Everything in the fan is in em off
+ * never covers the bottom of the fan. Everything in the fan is in em off
  * --fan, so it scales as one piece. Placement uses `transform` only, never
  * the separate rotate/translate properties: the page-fall clones read
  * `transform` and nothing else.
@@ -319,21 +317,20 @@ a.enlarge-link {
 @font-face { font-family: 'Fredoka Halo'; font-weight: 700; font-display: swap; src: url('/fonts/fredoka-halo.woff2') format('woff2'); }
 
 .hub {
-    --screen: 1vh;
-    --vh: var(--screen);
+    --vh: 1vh;
     --ax: 83%;
     --ay: 53%;
     --fan: min(4.1vw, calc(7 * var(--vh)));
     --shade: rgba(69, 21, 24, .28);
     --ghost: rgba(255, 241, 245, .34);
     position: relative;
-    height: calc(100 * var(--screen));
+    height: calc(100 * var(--vh));
     overflow: hidden;
     isolation: isolate;
     background-color: var(--slime-pink);
 }
 @supports (height: 1svh) {
-    .hub { --screen: 1svh; }
+    .hub { --vh: 1svh; }
 }
 .hub:is([data-scene=gallery], [data-scene=twitter]) { background-color: var(--slime-cherry); }
 .hub[data-scene=bluesky] { background-color: var(--bubblegum); }
@@ -358,7 +355,7 @@ a.enlarge-link {
     justify-content: center;
     transform: rotate(-8deg);
 }
-.hub-scene--home:not(.is-on) .hub-rows { transform: translateY(calc(190 * var(--screen))) rotate(-8deg); }
+.hub-scene--home:not(.is-on) .hub-rows { transform: translateY(calc(190 * var(--vh))) rotate(-8deg); }
 .hub-row {
     width: max-content;
     white-space: pre;
@@ -378,7 +375,7 @@ a.enlarge-link {
     color: var(--fur);
     transform: translateY(-50%) rotate(-8deg);
 }
-.hub-scene--home:not(.is-on) .hub-name { transform: translateY(calc(110 * var(--screen))) rotate(-8deg); }
+.hub-scene--home:not(.is-on) .hub-name { transform: translateY(calc(110 * var(--vh))) rotate(-8deg); }
 .hub-name span {
     --lean: rotate(-5deg);
     margin-right: .05em; /* room for the outline and shadow, so no letter covers the one before it */
@@ -399,9 +396,9 @@ a.enlarge-link {
     overflow: hidden;
     background: var(--bg-blush);
     border: 6px solid var(--text-ink);
-    transform: translateY(calc(-125 * var(--screen))) skewX(-9deg);
+    transform: translateY(calc(-125 * var(--vh))) skewX(-9deg);
 }
-.hub-window:nth-child(2) { left: 19.5vw; transform: translateY(calc(125 * var(--screen))) skewX(-9deg); }
+.hub-window:nth-child(2) { left: 19.5vw; transform: translateY(calc(125 * var(--vh))) skewX(-9deg); }
 .hub-window:nth-child(3) { left: 42vw; }
 .is-on .hub-window { transform: skewX(-9deg); }
 .hub-window img {
@@ -515,30 +512,62 @@ a.enlarge-link {
 }
 .hub-item:focus-visible { --size: 1.2; z-index: 9; }
 
-/* Portrait screens: the fan hangs off the right edge and scenes use the top. */
+/* Upright screens have no fan: a strip of art for each of Gallery and
+ * Commissions, both always showing, with the socials underneath. The scenes
+ * and their turns only matter on wide screens.
+ *
+ * Everything is placed in --u, a hundredth of the screen's width, shrunk only
+ * if the screen is too short. Never place by height alone here: Firefox on
+ * Android can report a page far taller than the screen, which once pushed five
+ * of the eight links out of reach. */
 @media (max-aspect-ratio: 1/1) {
-    .hub { --vh: min(var(--screen), 1.75vw); --ax: 100%; --ay: calc(70 * var(--vh)); --fan: min(9.4vw, calc(5.1 * var(--vh))); }
+    .hub { --u: min(1vw, calc(.575 * var(--vh))); --fan: calc(8 * var(--u)); --ax: 100%; --ay: calc(122 * var(--u)); }
 
     .hub-rows { justify-content: flex-start; inset: -16vw -12vw auto; }
     .hub-row { font-size: 30vw; line-height: .95; }
     .hub-row:nth-child(even) { -webkit-text-stroke-width: 3px; }
-    .hub-name { left: 4vw; top: calc(16 * var(--vh)); font-size: min(23.5vw, calc(14 * var(--vh))); }
+    .hub-scene--home:not(.is-on) .hub-rows { transform: rotate(-8deg); }
+    .hub-name { left: calc(50% - 45 * var(--u)); top: calc(17 * var(--u)); font-size: calc(19.5 * var(--u)); }
+    .hub-scene--home:not(.is-on) .hub-name { transform: translateY(-50%) rotate(-8deg); }
 
-    .hub-window { top: calc(-3 * var(--vh)); bottom: auto; left: -5vw; width: 34vw; height: calc(40 * var(--vh)); border-width: 5px; }
-    .hub-window:nth-child(2) { left: 31vw; }
-    .hub-window:nth-child(3) { left: 67vw; width: 42vw; }
-    .hub-card { left: 3vw; bottom: calc(100% - 33 * var(--vh)); max-width: 80vw; padding: .5rem 1.1rem .6rem; font-size: clamp(14px, 2.4vw, 24px); transform: translateX(-120vw) rotate(-3deg); }
-    .hub-card b { font-size: min(9vw, calc(5 * var(--vh))); }
-    .hub-handle { top: calc(22 * var(--vh)); font-size: 14vw; transform: translate(-120vw, -50%) rotate(-7deg); }
+    .hub-scene--art {
+        inset: auto -6vw;
+        height: calc(47 * var(--u));
+        overflow: hidden;
+        background: var(--text-ink);
+        border: solid var(--text-ink);
+        border-width: calc(1.5 * var(--u)) 0;
+        transform: rotate(-5deg);
+    }
+    .hub-scene--gallery { top: calc(41 * var(--u)); }
+    .hub-scene--commissions { top: calc(91 * var(--u)); }
+    .hub-scene--art .hub-window:nth-child(n) { inset: 0 auto 0 -3%; width: 36%; border-width: 0 calc(1.5 * var(--u)) 0 0; transform: skewX(-9deg); }
+    .hub-scene--art .hub-window:nth-child(2) { left: 33%; }
+    .hub-scene--art .hub-window:nth-child(3) { left: 69%; }
+    .hub-window img { object-position: 50% 15%; } /* keeps heads in view above the words */
+    .hub-card, .hub-handle { display: none; }
 
-    .hub-item--gallery { --rot: 60deg; }
-    .hub-item--commissions { --rot: 34deg; }
-    .hub-item--instagram { --rot: 15deg; }
-    .hub-item--twitter { --rot: 0deg; }
-    .hub-item--bluesky { --rot: -14deg; }
-    .hub-item--telegram { --rot: -28deg; }
-    .hub-item--toyhouse { --rot: -42deg; }
-    .hub-item--steam { --rot: -56deg; }
+    .hub-anchor { left: calc(50% - 50 * var(--u)); top: 0; }
+    .hub-photo { left: calc(78 * var(--u)); top: calc(21 * var(--u)); width: calc(27 * var(--u)); height: calc(27 * var(--u)); z-index: 9; }
+    .hub-item {
+        --pad: .5em;
+        --fs: calc(6 * var(--u));
+        right: auto;
+        left: calc(var(--x) * var(--u));
+        top: calc(var(--y) * var(--u));
+        transform-origin: 0 50%;
+        transform: translateY(-50%) rotate(-5deg) scale(var(--size));
+    }
+    .hub-item--gallery { --pad: .22em; --x: 6; --y: 78; --fs: calc(17 * var(--u)); }
+    .hub-item--commissions { --pad: .22em; --x: 5; --y: 128; --fs: calc(12.6 * var(--u)); }
+    .hub-item--instagram { --x: 4; --y: 152; }
+    .hub-item--twitter { --x: 41.2; --y: 148.7; }
+    .hub-item--bluesky { --x: 70.4; --y: 146.2; }
+    .hub-item--telegram { --x: 5; --y: 165; }
+    .hub-item--toyhouse { --x: 40; --y: 161.9; }
+    .hub-item--steam { --x: 75; --y: 158.9; }
+    /* The whole strip is the link, not only the word on it. */
+    :is(.hub-item--gallery, .hub-item--commissions)::before { content: ''; position: absolute; left: -60vw; width: 180vw; top: calc(50% - 33 * var(--u)); height: calc(47 * var(--u)); }
 }
 
 /* A phone on its side: there is height to spare, so the fan grows to keep its words tappable. */
@@ -552,6 +581,7 @@ a.enlarge-link {
 @media (prefers-reduced-motion: no-preference) {
     .hub { transition: background-color .3s; }
     .hub[data-scene=home] { animation: hub-hues 15s infinite; }
+    @media (max-aspect-ratio: 1/1) { .hub[data-scene] { animation: hub-hues 15s infinite; } }
     .hub-row { animation: hub-slide 44s linear infinite; }
     .hub-row:nth-child(even) { animation-direction: reverse; animation-duration: 36s; }
     .hub-name span { animation: hub-hop 4s cubic-bezier(.34, 1.56, .64, 1) infinite; }

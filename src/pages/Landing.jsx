@@ -54,12 +54,12 @@ function readEmbeddedPools() {
     }
 }
 
-function ArtScene({ on, images, title, detail }) {
+function ArtScene({ name, on, images, title, detail }) {
     return (
-        <div className={cx('hub-scene', on && 'is-on')} aria-hidden="true">
+        <div className={cx(`hub-scene hub-scene--art hub-scene--${name}`, on && 'is-on')} aria-hidden="true">
             {images.map((url) => (
                 <div className="hub-window" key={url}>
-                    <img {...responsiveImageProps(url, { sizes: '(max-aspect-ratio: 1/1) 40vh, 100vh' })} alt="" />
+                    <img {...responsiveImageProps(url, { sizes: '(max-aspect-ratio: 1/1) 60vw, 100vh' })} alt="" />
                 </div>
             ))}
             {detail && <p className="hub-card"><b>{title}</b> {detail}</p>}
@@ -120,12 +120,14 @@ export default function Landing({ pools: givenPools }) {
                 </p>
             </div>
             <ArtScene
+                name="gallery"
                 on={scene === 'gallery'}
                 images={picked?.gallery || []}
                 title={`${names.length} characters`}
                 detail={new Intl.ListFormat('en-GB').format(names)}
             />
             <ArtScene
+                name="commissions"
                 on={scene === 'commissions'}
                 images={picked?.commissions || []}
                 title={pools?.open ? 'Open now' : 'Closed for now'}

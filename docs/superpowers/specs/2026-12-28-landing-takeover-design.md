@@ -12,8 +12,9 @@ The owner loved the fan but found the rest of the landing page "very very boring
 - **Home:** rows of the name sliding in opposite directions, the name large on top, background cycling pink, cherry, bubblegum. No splash art: the owner turned down every version of it.
 - **Gallery, Commissions:** three slanted windows of random art and a card. The card's words come from the JSON data: names, open/closed, and each category's lowest price.
 - **Socials:** the handle, repeated.
-- Touch screens have no hover, so home, gallery and commissions take turns every 3.8 seconds.
-- The portrait layout is chosen by aspect ratio, not width, so sideways phones get the wide layout. Heights use `svh` so a phone's address bar never covers the fan.
+- Touch screens have no hover, so on wide layouts home, gallery and commissions take turns every 3.8 seconds.
+- Upright screens get their own layout (picked by the owner from four pictures, 2026-12-29): a slanted strip of art for Gallery, one for Commissions, both always showing and tappable, and the socials below. No fan and no cards. It is chosen by aspect ratio, so sideways phones get the wide layout.
+- Upright placement goes by the screen's width, never by height alone. Firefox on Android can report a page about 45% taller than the screen, which put five of the eight links out of reach.
 - Reduced motion: nothing moves and scenes do not take turns.
 
 ## Palette
