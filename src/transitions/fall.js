@@ -84,31 +84,6 @@ function scrub(clone) {
 }
 
 /*
- * getComputedStyle(el).width/.height always report the content-box size,
- * regardless of box-sizing -- but this site's `* { box-sizing: border-box }`
- * means the clone (an ordinary border-box element) must be sized in
- * border-box terms to match, or every padded/bordered piece clones smaller
- * than the original. Built from computed padding/border rather than
- * offsetWidth/offsetHeight so it also works for the SVG pieces the walk can
- * emit (.site-bead__blob) -- offsetWidth is undefined on SVGElement.
- */
-function borderBoxSize(computed) {
-    const width =
-        (parseFloat(computed.width) || 0) +
-        (parseFloat(computed.paddingLeft) || 0) +
-        (parseFloat(computed.paddingRight) || 0) +
-        (parseFloat(computed.borderLeftWidth) || 0) +
-        (parseFloat(computed.borderRightWidth) || 0);
-    const height =
-        (parseFloat(computed.height) || 0) +
-        (parseFloat(computed.paddingTop) || 0) +
-        (parseFloat(computed.paddingBottom) || 0) +
-        (parseFloat(computed.borderTopWidth) || 0) +
-        (parseFloat(computed.borderBottomWidth) || 0);
-    return { width, height };
-}
-
-/*
  * The axis-aligned box that a `width` x `height` rectangle produces once
  * rotated by `rotation` degrees and scaled by (scaleX, scaleY) about its own
  * centre -- the standard rotated-bounding-box formula. Used to find how much
@@ -188,9 +163,10 @@ function prepare(piece, index) {
      */
     if ((parseInt(computed.zIndex, 10) || 0) < 0) clone.style.zIndex = 'auto';
 
-    const border = borderBoxSize(computed);
-    const width = border.width || piece.rect.width;
-    const height = border.height || piece.rect.height;
+    // Under this site's `* { box-sizing: border-box }` these already include
+    // padding and border. Inline pieces report 'auto', so they use the rect.
+    const width = parseFloat(computed.width) || piece.rect.width;
+    const height = parseFloat(computed.height) || piece.rect.height;
     const own = decompose(computed.transform);
     const { scaleX, scaleY } = own;
     const rotation = own.rotation + ancestorRotation(piece.el);
