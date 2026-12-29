@@ -130,3 +130,10 @@ test('every page links its stylesheets by content hash, so a deploy never pairs 
     }
     assert.ok(readBuiltPage('/admin/').includes(link('/admin/admin.css')));
 });
+
+test('the CSP lets the fonts styles.css hosts itself load', () => {
+    const fonts = [...readFileSync(join(projectRoot, 'public/styles.css'), 'utf8').matchAll(/url\('(\/fonts\/[^']+)'\)/g)].map((m) => m[1]);
+    assert.ok(fonts.length > 0);
+    for (const font of fonts) assert.ok(existsSync(join(projectRoot, 'dist/client', font)), font);
+    for (const path of ['/', '/admin/']) assert.match(readBuiltPage(path), /font-src 'self' /, path);
+});

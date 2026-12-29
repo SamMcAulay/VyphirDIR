@@ -13,7 +13,7 @@ const CLIENT_OUT = join(projectRoot, 'dist', 'client');
 const SITE_ORIGIN = 'https://vyphir.com';
 const FAVICON = `<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">`;
 
-const CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self';";
+const CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self';";
 
 async function loadManifest() {
     const raw = await readFile(join(CLIENT_OUT, '.vite', 'manifest.json'), 'utf8');

@@ -305,26 +305,35 @@ a.enlarge-link {
  * the scene fills the whole screen (landing-takeover spec).
  *
  * --vh is the small viewport height where it exists, so a phone's address bar
- * never covers the bottom of the fan. Everything in the fan is in em off
+ * never covers the bottom of the fan. Upright phones also cap it by the width:
+ * Firefox on Android can report a height far taller than the screen, which
+ * pushed five of the eight links off the bottom. Everything in the fan is in em off
  * --fan, so it scales as one piece. Placement uses `transform` only, never
  * the separate rotate/translate properties: the page-fall clones read
  * `transform` and nothing else.
  * ------------------------------------------------------------------------ */
+/* Fredoka builds letters like H and R from overlapping pieces, so stroking them
+ * shows the joins. These are its capitals with the pieces merged, and the same
+ * grown into a sticker edge (scripts/make-outline-fonts.py). SIL Open Font License. */
+@font-face { font-family: 'Fredoka Outline'; font-weight: 700; font-display: swap; src: url('/fonts/fredoka-outline.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka Halo'; font-weight: 700; font-display: swap; src: url('/fonts/fredoka-halo.woff2') format('woff2'); }
+
 .hub {
-    --vh: 1vh;
+    --screen: 1vh;
+    --vh: var(--screen);
     --ax: 83%;
     --ay: 53%;
     --fan: min(4.1vw, calc(7 * var(--vh)));
     --shade: rgba(69, 21, 24, .28);
     --ghost: rgba(255, 241, 245, .34);
     position: relative;
-    height: calc(100 * var(--vh));
+    height: calc(100 * var(--screen));
     overflow: hidden;
     isolation: isolate;
     background-color: var(--slime-pink);
 }
 @supports (height: 1svh) {
-    .hub { --vh: 1svh; }
+    .hub { --screen: 1svh; }
 }
 .hub:is([data-scene=gallery], [data-scene=twitter]) { background-color: var(--slime-cherry); }
 .hub[data-scene=bluesky] { background-color: var(--bubblegum); }
@@ -349,7 +358,7 @@ a.enlarge-link {
     justify-content: center;
     transform: rotate(-8deg);
 }
-.hub-scene--home:not(.is-on) .hub-rows { transform: translateY(calc(190 * var(--vh))) rotate(-8deg); }
+.hub-scene--home:not(.is-on) .hub-rows { transform: translateY(calc(190 * var(--screen))) rotate(-8deg); }
 .hub-row {
     width: max-content;
     white-space: pre;
@@ -357,21 +366,22 @@ a.enlarge-link {
     text-transform: uppercase;
     color: var(--ghost);
 }
-.hub-row:nth-child(even) { color: transparent; -webkit-text-stroke: 4px rgba(255, 241, 245, .6); }
+.hub-row:nth-child(even) { font-family: 'Fredoka Outline', 'Fredoka', sans-serif; color: transparent; -webkit-text-stroke: 4px rgba(255, 241, 245, .6); }
 
 .hub-name {
     position: absolute;
     left: 2.5vw;
     top: 50%;
     display: flex;
-    font: 700 min(15.5vw, calc(30 * var(--vh)))/.8 'Fredoka', sans-serif;
+    font: 700 min(14.2vw, calc(28 * var(--vh)))/.8 'Fredoka', sans-serif;
     text-transform: uppercase;
     color: var(--fur);
     transform: translateY(-50%) rotate(-8deg);
 }
-.hub-scene--home:not(.is-on) .hub-name { transform: translateY(calc(90 * var(--vh))) rotate(-8deg); }
+.hub-scene--home:not(.is-on) .hub-name { transform: translateY(calc(110 * var(--screen))) rotate(-8deg); }
 .hub-name span {
     --lean: rotate(-5deg);
+    margin-right: .05em; /* room for the outline and shadow, so no letter covers the one before it */
     transform: var(--lean);
     -webkit-text-stroke: .05em var(--text-ink);
     paint-order: stroke fill;
@@ -389,9 +399,9 @@ a.enlarge-link {
     overflow: hidden;
     background: var(--bg-blush);
     border: 6px solid var(--text-ink);
-    transform: translateY(calc(-125 * var(--vh))) skewX(-9deg);
+    transform: translateY(calc(-125 * var(--screen))) skewX(-9deg);
 }
-.hub-window:nth-child(2) { left: 19.5vw; transform: translateY(calc(125 * var(--vh))) skewX(-9deg); }
+.hub-window:nth-child(2) { left: 19.5vw; transform: translateY(calc(125 * var(--screen))) skewX(-9deg); }
 .hub-window:nth-child(3) { left: 42vw; }
 .is-on .hub-window { transform: skewX(-9deg); }
 .hub-window img {
@@ -414,7 +424,7 @@ a.enlarge-link {
     background: var(--bg-blush);
     border: 5px solid var(--text-ink);
     border-radius: 34px 26px 38px 24px;
-    box-shadow: 9px 9px 0 var(--text-ink);
+    filter: drop-shadow(9px 9px 0 var(--text-ink));
     transform: translateX(-60vw) rotate(-3deg);
 }
 .is-on .hub-card { transform: rotate(-3deg); }
@@ -467,6 +477,7 @@ a.enlarge-link {
     white-space: nowrap;
     text-decoration: none;
     font: 700 var(--fs)/1 'Fredoka', sans-serif;
+    text-rendering: geometricPrecision; /* or Chrome rounds letter widths, differently per font */
     font-kerning: none; /* the halo is one run of text, the word is loose letters: kerning would shift one off the other */
     text-transform: uppercase;
     letter-spacing: -.01em;
@@ -488,11 +499,12 @@ a.enlarge-link {
 .hub-word { position: relative; color: var(--c); -webkit-text-stroke: .075em var(--text-ink); paint-order: stroke fill; }
 .hub-halo {
     position: absolute;
-    right: 0;
-    top: var(--pad);
+    right: -.25em;
+    top: calc(var(--pad) - .25em);
+    padding: .25em; /* the letters are drawn past their own box, and Safari trims a filtered element to its box */
     z-index: -1;
     color: var(--bg-blush);
-    -webkit-text-stroke: .36em var(--bg-blush);
+    font-family: 'Fredoka Halo', 'Fredoka', sans-serif;
     filter: drop-shadow(.07em .09em 0 var(--shade));
 }
 
@@ -505,16 +517,17 @@ a.enlarge-link {
 
 /* Portrait screens: the fan hangs off the right edge and scenes use the top. */
 @media (max-aspect-ratio: 1/1) {
-    .hub { --ax: 100%; --ay: 70%; --fan: min(9.4vw, calc(5.1 * var(--vh))); }
+    .hub { --vh: min(var(--screen), 1.75vw); --ax: 100%; --ay: calc(70 * var(--vh)); --fan: min(9.4vw, calc(5.1 * var(--vh))); }
 
-    .hub-row { font-size: min(27vw, calc(14 * var(--vh))); }
+    .hub-rows { justify-content: flex-start; inset: -16vw -12vw auto; }
+    .hub-row { font-size: 30vw; line-height: .95; }
     .hub-row:nth-child(even) { -webkit-text-stroke-width: 3px; }
-    .hub-name { left: 4vw; top: calc(16 * var(--vh)); font-size: min(25vw, calc(14 * var(--vh))); }
+    .hub-name { left: 4vw; top: calc(16 * var(--vh)); font-size: min(23.5vw, calc(14 * var(--vh))); }
 
     .hub-window { top: calc(-3 * var(--vh)); bottom: auto; left: -5vw; width: 34vw; height: calc(40 * var(--vh)); border-width: 5px; }
     .hub-window:nth-child(2) { left: 31vw; }
     .hub-window:nth-child(3) { left: 67vw; width: 42vw; }
-    .hub-card { left: 3vw; bottom: calc(67 * var(--vh)); max-width: 80vw; padding: .5rem 1.1rem .6rem; font-size: clamp(14px, 2.4vw, 24px); transform: translateX(-120vw) rotate(-3deg); }
+    .hub-card { left: 3vw; bottom: calc(100% - 33 * var(--vh)); max-width: 80vw; padding: .5rem 1.1rem .6rem; font-size: clamp(14px, 2.4vw, 24px); transform: translateX(-120vw) rotate(-3deg); }
     .hub-card b { font-size: min(9vw, calc(5 * var(--vh))); }
     .hub-handle { top: calc(22 * var(--vh)); font-size: 14vw; transform: translate(-120vw, -50%) rotate(-7deg); }
 
@@ -531,7 +544,7 @@ a.enlarge-link {
 /* A phone on its side: there is height to spare, so the fan grows to keep its words tappable. */
 @media (min-aspect-ratio: 1/1) and (max-height: 500px) {
     .hub { --ay: 54%; --fan: min(4.7vw, calc(8.2 * var(--vh))); }
-    .hub-name { font-size: min(13.5vw, calc(30 * var(--vh))); }
+    .hub-name { font-size: min(12.4vw, calc(28 * var(--vh))); }
     .hub-card { bottom: calc(5 * var(--vh)); padding: .5rem 1.1rem .6rem; font-size: 14px; }
     .hub-card b { font-size: 28px; }
 }

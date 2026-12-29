@@ -2,7 +2,7 @@ import { escapeHtml } from '../../shared/escape-html.js';
 import { extractImageId } from '../../shared/image-id.js';
 import { sizedImageUrl, WIDTHS } from '../../shared/image-url.js';
 
-const CSP = "default-src 'self'; script-src 'self' https://unpkg.com 'sha256-AhZyvNDdNRAqtFnGIp3LP8YpNDaE+qnvQ7qQk+5LG08='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self';";
+const CSP = "default-src 'self'; script-src 'self' https://unpkg.com 'sha256-AhZyvNDdNRAqtFnGIp3LP8YpNDaE+qnvQ7qQk+5LG08='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self';";
 
 export function findImageById(charactersData, commissionsData, id) {
     for (const character of (charactersData?.characters || [])) {
